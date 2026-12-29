@@ -7,6 +7,23 @@ A local-first wardrobe app for Android and the web. Plan outfits around the weat
 - Use local suggestions or configure an optional AI service for photo analysis and outfit ideas.
 - Export your wardrobe to JSON and restore it on another device.
 
+## Screenshots
+
+Captured on an Android emulator with a sample wardrobe. Select any screenshot to view it at full resolution.
+
+|                                                   Today's outfits                                                   |                                                    Garment details                                                    |                                                Outfit editor                                                 |
+| :-----------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------: |
+| [![Today's suggestions with a planned outfit and a favorite](docs/screenshots/home.png)](docs/screenshots/home.png) | [![Blue T-shirt with category, color and warmth options](docs/screenshots/garment.png)](docs/screenshots/garment.png) | [![Weekend walk outfit with three selected items](docs/screenshots/outfit.png)](docs/screenshots/outfit.png) |
+
+<details>
+<summary>Weekly planning, wear statistics and settings</summary>
+
+|                                              Weekly calendar                                              |                                             Wear statistics                                             |                                                 Settings                                                  |
+| :-------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------: |
+| [![Seven-day outfit plan and wear history](docs/screenshots/calendar.png)](docs/screenshots/calendar.png) | [![Most and least worn items with wear counts](docs/screenshots/stats.png)](docs/screenshots/stats.png) | [![Temperature and unworn item thresholds](docs/screenshots/settings.png)](docs/screenshots/settings.png) |
+
+</details>
+
 ## Run on the web
 
 Use Node.js 22 and npm. From the repository root, run
