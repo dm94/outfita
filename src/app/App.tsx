@@ -1,5 +1,6 @@
 import React from 'react';
-import { StatusBar, StyleSheet, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar, StyleSheet, Platform } from 'react-native';
 import { NavigationContainer, DarkTheme, DefaultTheme } from '@react-navigation/native';
 import { ThemeProvider } from '../ui/theme/ThemeContext';
 import { useTheme } from '../ui/theme/useTheme';
@@ -23,23 +24,24 @@ function ThemedApp(): React.JSX.Element {
   };
 
   return (
-    <View style={styles.safe}>
-      <StatusBar
-        barStyle={isDark ? 'light-content' : 'dark-content'}
-        backgroundColor={theme.colors.bg}
-      />
+    <SafeAreaView
+      edges={Platform.OS === 'android' ? ['top', 'left', 'right', 'bottom'] : []}
+      style={[styles.safe, { backgroundColor: theme.colors.bg }]}>
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       <NavigationContainer theme={navTheme}>
         <RootNavigator />
       </NavigationContainer>
-    </View>
+    </SafeAreaView>
   );
 }
 
 export function App(): React.JSX.Element {
   return (
-    <ThemeProvider>
-      <ThemedApp />
-    </ThemeProvider>
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <ThemedApp />
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }
 

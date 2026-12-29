@@ -5,6 +5,7 @@ import { SettingsScreen } from '../../ui/screens/SettingsScreen';
 import { AddGarmentScreen } from '../../ui/screens/AddGarmentScreen';
 import { GarmentDetailScreen } from '../../ui/screens/GarmentDetailScreen';
 import { OutfitEditorScreen } from '../../ui/screens/OutfitEditorScreen';
+import { PrivacyScreen } from '../../ui/screens/PrivacyScreen';
 import { StatsScreen } from '../../ui/screens/StatsScreen';
 import { ROUTES, type RootStackParamList } from './types';
 
@@ -48,6 +49,11 @@ export function RootNavigator(): React.JSX.Element {
         name={ROUTES.STATS}
         component={StatsScreen}
         options={{ title: 'Wear statistics', headerShown: false }}
+      />
+      <Stack.Screen
+        name={ROUTES.PRIVACY}
+        component={PrivacyScreen}
+        options={{ headerShown: false }}
       />
     </Stack.Navigator>
   );

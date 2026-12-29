@@ -1,6 +1,8 @@
-import { keyForEndpoint, parseCoordinate } from '../../domain/settingsForm';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { eraseLocalRows } from '../../data/repositories/perItemGarmentRepository';
+import { keyForEndpoint, parseCoordinate, isTrustedTransport } from '../../domain/settingsForm';
 import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { repositories } from '../../data/repositories/repositoryFactory';
 import { DEFAULT_APP_SETTINGS, validateSettings, type AppSettings } from '../../domain';
 import { useTheme } from '../theme/useTheme';
@@ -36,6 +38,7 @@ export function SettingsScreen({
   const [visionModel, setVisionModel] = useState(DEFAULT_APP_SETTINGS.visionModel);
   const [removeKey, setRemoveKey] = useState(false);
   const [apiKeyInput, setApiKeyInput] = useState('');
+  const [confirmErase, setConfirmErase] = useState(false);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [backingUp, setBackingUp] = useState(false);
@@ -89,8 +92,11 @@ export function SettingsScreen({
     visionApiKey: apiKey,
   };
   const validation = validateSettings(draft);
-  const issue = validation.issues[0]?.message;
-  const canSave = loaded && validation.valid && !saving;
+  const secureProvider = isTrustedTransport(visionBaseUrl);
+  const issue = !secureProvider
+    ? 'Use an HTTPS provider URL without credentials or query parameters.'
+    : validation.issues[0]?.message;
+  const canSave = loaded && secureProvider && validation.valid && !saving;
   const dirty =
     loaded &&
     (removeKey ||
@@ -103,6 +109,19 @@ export function SettingsScreen({
       visionModel !== settings.visionModel ||
       apiKeyInput.trim().length > 0);
 
+  const erase = async () => {
+    setConfirmErase(false);
+    setSaving(true);
+    try {
+      await repositories.settingsRepository.save(DEFAULT_APP_SETTINGS);
+      await eraseLocalRows(AsyncStorage);
+      navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
+    } catch {
+      setToast('Could not delete all local data. Try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
   const onSave = async (): Promise<void> => {
     if (!canSave) return;
     setSaving(true);
@@ -200,6 +219,12 @@ export function SettingsScreen({
           recognition.
         </Text>
 
+        <Button
+          label="Privacy policy"
+          variant="secondary"
+          testID="settings-privacy"
+          onPress={() => navigation.navigate('Privacy')}
+        />
         <Text style={styles.groupTitle}>Temperature</Text>
         <Card style={styles.rowCard}>
           <Text style={styles.label}>Cold below (°C)</Text>
@@ -257,8 +282,9 @@ export function SettingsScreen({
 
         <Text style={styles.groupTitle}>Weather</Text>
         <Text style={styles.groupHint}>
-          Enter your coordinates for Open-Meteo weather updates. Leave both blank to use the default
-          temperature.
+          Saving coordinates sends them to Open-Meteo for current weather and forecasts when you
+          open the wardrobe or calendar. Use a nearby city for more privacy. Clear both fields and
+          save to stop updates and use the default temperature.
         </Text>
         <Card style={styles.rowCard}>
           <TextInput
@@ -283,8 +309,10 @@ export function SettingsScreen({
 
         <Text style={styles.groupTitle}>AI photo recognition</Text>
         <Text style={styles.groupHint}>
-          Use an OpenAI-compatible provider to analyze photos. Your API key is stored on this device
-          and hidden on screen.
+          Use a trusted HTTPS provider. Confirm each photo or outfit request before sending.{' '}
+          {Platform.OS === 'android'
+            ? 'Your API key is encrypted using Android Keystore.'
+            : 'Your API key is kept in memory until you reload or close this page.'}
         </Text>
         <Card style={styles.rowCard}>
           <TextInput
@@ -405,7 +433,33 @@ export function SettingsScreen({
             testID="settings-save"
           />
         </View>
+        <Button
+          label="Delete local data"
+          variant="destructive"
+          testID="settings-delete"
+          disabled={saving || importing || backingUp}
+          onPress={() => setConfirmErase(true)}
+        />
       </ScrollView>
+      <BottomSheet
+        title="Delete all local data?"
+        visible={confirmErase}
+        onClose={() => setConfirmErase(false)}>
+        <Text style={styles.groupHint}>
+          This permanently deletes your wardrobe, photos stored in Outfita, outfits, history,
+          snapshots and settings on this device. Original photos, exported files and provider
+          records are unaffected. Export a backup first if you need it.
+        </Text>
+        <Button
+          label="Delete permanently"
+          variant="destructive"
+          onPress={() => {
+            void erase();
+          }}
+          testID="settings-confirm-delete"
+        />
+        <Button label="Cancel" variant="secondary" onPress={() => setConfirmErase(false)} />
+      </BottomSheet>
       <BottomSheet
         title={typeof pending === 'number' ? 'Restore version' : 'Import backup'}
         visible={pending !== null}

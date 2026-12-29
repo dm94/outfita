@@ -1,3 +1,5 @@
+import { AiReport } from '../components/AiReport';
+import { AiConsent } from '../components/AiConsent';
 import { WardrobeCalendar } from './WardrobeCalendar';
 import { thermalFeel, warmthRangeFor } from '../../domain/recommendation';
 import { WearButton } from './WearButton';
@@ -43,9 +45,10 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
 
   const [aiSuggestions, setAiSuggestions] = useState<readonly AiOutfitSuggestion[]>([]);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [confirmAi, setConfirmAi] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
 
-  const [nowMs, setAhora] = useState(Date.now);
+  const [nowMs, setNowMs] = useState(Date.now);
   const refreshId = useRef(0);
   const [weatherLoading, setWeatherLoading] = useState(false);
   const refresh = useCallback(async (): Promise<void> => {
@@ -60,7 +63,7 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
     setAiLoading(false);
     setFailure('');
     setAiSuggestions([]);
-    setAhora(Date.now());
+    setNowMs(Date.now());
     setGarments(g);
     setOutfits(o);
     setSettings(s);
@@ -92,7 +95,7 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
   }, [refresh, navigation]);
 
   useEffect(() => {
-    const timer = setInterval(() => setAhora(Date.now()), 60000);
+    const timer = setInterval(() => setNowMs(Date.now()), 60000);
     return () => clearInterval(timer);
   }, []);
 
@@ -311,7 +314,8 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
                     variant="secondary"
                     label={aiLoading ? 'Getting suggestions…' : 'Suggest an outfit with AI'}
                     onPress={() => {
-                      void onAskAi();
+                      if (isAiRecommenderConfigured(settings)) setConfirmAi(true);
+                      else void onAskAi();
                     }}
                     disabled={aiLoading || weatherLoading}
                     accessibilityLabel="Get AI outfit suggestions"
@@ -335,6 +339,7 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
                       </View>
                       <Text style={styles.aiItems}>{s.items.join(' · ')}</Text>
                       {s.reason.length > 0 && <Text style={styles.suggestionMeta}>{s.reason}</Text>}
+                      <AiReport feature="outfit" />
                     </Card>
                   ))}
                 </View>
@@ -385,6 +390,16 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
             <View style={styles.bottomPadding} />
           </View>
         }
+      />
+      <AiConsent
+        photo={false}
+        endpoint={settings?.visionBaseUrl ?? ''}
+        visible={confirmAi}
+        onCancel={() => setConfirmAi(false)}
+        onSend={() => {
+          setConfirmAi(false);
+          void onAskAi();
+        }}
       />
     </View>
   );

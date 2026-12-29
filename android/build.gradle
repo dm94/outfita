@@ -3,8 +3,7 @@ buildscript {
         buildToolsVersion = "36.0.0"
         minSdkVersion = 24
         compileSdkVersion = 36
-        // Review safe area handling before enabling enforced edge-to-edge layout.
-        targetSdkVersion = 34
+        targetSdkVersion = 36
         ndkVersion = "27.1.12297006"
         kotlinVersion = "2.1.20"
     }

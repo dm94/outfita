@@ -258,10 +258,35 @@ async function load(store: PerItemStorage): Promise<Head> {
 
 const queues = new WeakMap<PerItemStorage, Promise<void>>();
 
+function enqueue<T>(store: PerItemStorage, action: () => Promise<T>): Promise<T> {
+  const task = (queues.get(store) ?? Promise.resolve()).then(action);
+  queues.set(
+    store,
+    task.then(
+      () => undefined,
+      () => undefined,
+    ),
+  );
+  return task;
+}
+
+// Queue deletion behind pending writes, even when a damaged index cannot be read.
+export function eraseLocalRows(
+  store: PerItemStorage & {
+    getAllKeys: () => Promise<readonly string[]>;
+    multiRemove: (keys: string[]) => Promise<void>;
+  },
+) {
+  return enqueue(store, async () => {
+    const localKeys = (await store.getAllKeys()).filter((key) => key.startsWith('outfita.'));
+    if (localKeys.length) await store.multiRemove(localKeys);
+  });
+}
+
 export function createWardrobe(store: PerItemStorage) {
   let checked = false;
   function run<T>(action: (head: Head) => Promise<T>): Promise<T> {
-    const task = (queues.get(store) ?? Promise.resolve()).then(async () => {
+    return enqueue(store, async () => {
       const head = await load(store);
       if (!checked && head.revision && store.getAllKeys) {
         const retained = keys(head);
@@ -278,14 +303,6 @@ export function createWardrobe(store: PerItemStorage) {
       }
       return action(head);
     });
-    queues.set(
-      store,
-      task.then(
-        () => undefined,
-        () => undefined,
-      ),
-    );
-    return task;
   }
 
   const garments = {

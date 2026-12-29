@@ -1,15 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { AppSettings, Garment, Outfit } from '../../domain/types';
-import { DEFAULT_APP_SETTINGS } from '../../domain/types';
-import { mergeSettingsWithDefaults, validateSettings } from '../../domain/validation';
-import {
-  decode,
-  encode,
-  isAppSettings,
-  isGarmentArray,
-  isOutfitArray,
-} from '../storage/serializer';
-import { KEY_GARMENTS, KEY_OUTFITS, KEY_SETTINGS } from '../storage/keys';
+import type { Garment, Outfit } from '../../domain/types';
+import { apiKeyCipher } from '../storage/apiKeyCipher';
+import { createProtectedSettings } from './protectedSettings';
+import { decode, encode, isGarmentArray, isOutfitArray } from '../storage/serializer';
+import { KEY_GARMENTS, KEY_OUTFITS } from '../storage/keys';
 import type { GarmentRepository, OutfitRepository, SettingsRepository } from './types';
 
 export interface AsyncStorageInterface {
@@ -68,22 +62,7 @@ function buildRepositories(store: AsyncStorageInterface): {
   const garments = makeListRepo<Garment>(store, KEY_GARMENTS, isGarmentArray);
   const outfits = makeListRepo<Outfit>(store, KEY_OUTFITS, isOutfitArray);
 
-  const settingsRepo: SettingsRepository = {
-    async get(): Promise<AppSettings> {
-      const raw = await store.getItem(KEY_SETTINGS);
-      if (raw === null) return DEFAULT_APP_SETTINGS;
-      const result = decode(raw, isAppSettings);
-      if (!result.ok) return DEFAULT_APP_SETTINGS;
-
-      const merged = mergeSettingsWithDefaults(result.value);
-
-      return validateSettings(merged).valid ? merged : DEFAULT_APP_SETTINGS;
-    },
-
-    async save(next: AppSettings): Promise<void> {
-      await store.setItem(KEY_SETTINGS, encode(next));
-    },
-  };
+  const settingsRepo = createProtectedSettings(store, apiKeyCipher);
 
   return { garments, outfits, settings: settingsRepo };
 }

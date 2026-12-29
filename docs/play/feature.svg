@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+<defs>
+<linearGradient id="linen" x2="1" y2="1"><stop stop-color="#fffaf1"/><stop offset="1" stop-color="#efdfca"/></linearGradient>
+<linearGradient id="ink" x2=".95" y2=".3"><stop stop-color="#173a38"/><stop offset="1" stop-color="#296256"/></linearGradient>
+<linearGradient id="clay" x2="1" y2=".4"><stop stop-color="#ad422c"/><stop offset="1" stop-color="#e88155"/></linearGradient>
+<g id="hanger" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="#514335" stroke-width="5" d="M-15 0 C-12 -24 17 -21 16 -3 Q16 6 0 14V42"/><path d="M-105 91L0 40 105 91Z" stroke="#ac7747" stroke-width="13"/></g>
+<path id="tee" d="M-42 57Q-18 83 42 57L121 92 159 181 98 210 83 176 91 388Q-4 404 -93 388L-84 174 -97 211 -160 182 -124 94Z"/>
+<pattern id="stripes" patternUnits="userSpaceOnUse" width="12" height="22"><rect width="12" height="22" fill="#FFF6E5"/><rect width="12" height="6" fill="#47655F"/></pattern>
+</defs>
+<rect width="1024" height="500" fill="url(#linen)"/>
+<circle cx="828" cy="320" r="294" fill="#efd4b3"/>
+<g transform="translate(95 145)">
+<path d="M4 20a12 12 0 1 1 12 12v5L-18 67h68L16 37" transform="translate(21 -5)" stroke="#bd4f32" stroke-width="8" fill="none" stroke-linejoin="round"/>
+<text y="153" font-size="94" letter-spacing="-5" font-weight="700" font-family="Georgia,serif" fill="#153d34">Outfita</text>
+<text y="207" font-family="Segoe UI, sans-serif" font-size="27" fill="#35584e">Your wardrobe, week by week.</text>
+</g>
+<path d="M536 81H1024" stroke="#654838" stroke-width="11" stroke-linecap="round"/>
+<g transform="translate(891 81) rotate(-4)"><use href="#hanger"/><use href="#tee" fill="url(#ink)"/><path d="M-41 58Q-2 124 41 58" stroke="#183e39" stroke-width="15" fill="none"/></g>
+<g transform="translate(780 81) rotate(4)"><use href="#hanger"/><use href="#tee" fill="url(#stripes)"/><path d="M-41 58Q-2 124 41 58" stroke="#35584e" stroke-width="13" fill="none"/></g>
+<g transform="translate(640 81) rotate(-5)"><use href="#hanger"/><use href="#tee" fill="url(#clay)"/><path d="M-41 58Q-2 124 41 58" stroke="#9e412d" stroke-width="15" fill="none"/>
+<path d="M-84 174L-95 122 -87 286M83 176L91 126 86 289M-25 388L-17 215 -43 390" fill="#853321" opacity=".23"/>
+<path d="M14 145h58v60l-29 12-29-12Z" fill="#c45938" stroke="#fff" stroke-opacity=".3" stroke-width="1.5"/>
+<path d="M15 154H70M-91 374Q0 391 90 374M-153 171l58 26M98 197l56-27" fill="none" stroke="#ffc79b" stroke-opacity=".65" stroke-width="2"/>
+</g></svg>

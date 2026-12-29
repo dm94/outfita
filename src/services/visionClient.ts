@@ -1,4 +1,4 @@
-import { visionEndpoint } from '../domain/settingsForm';
+import { isTrustedTransport, visionEndpoint } from '../domain/settingsForm';
 import {
   DEFAULT_VISION_MODEL,
   GARMENT_CATEGORIES,
@@ -34,6 +34,8 @@ export function resolveVisionConfig(settings: VisionSettings): {
   readonly baseUrl: string;
   readonly model: string;
 } {
+  if (!isTrustedTransport(settings.visionBaseUrl))
+    throw new Error('Use an HTTPS provider URL without credentials or query parameters.');
   const baseUrl = visionEndpoint(settings.visionBaseUrl);
   const model = settings.visionModel.trim() || DEFAULT_VISION_MODEL;
   return { baseUrl, model };

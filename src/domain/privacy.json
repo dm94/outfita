@@ -1,0 +1,38 @@
+{
+  "title": "Outfita privacy policy",
+  "contact": "support@deeme.dev",
+  "sections": [
+    [
+      "Your wardrobe",
+      "Outfita is maintained by dm94. You can use it without an account. Garment photos, names, prices, tags, outfits, wear history, plans, snapshots and preferences are stored locally on this device or in this browser profile. Outfita has no central wardrobe database, advertising or analytics service."
+    ],
+    [
+      "Photo access",
+      "You select photos through the system picker. Outfita saves a copy for your wardrobe. Photos stay local unless you choose to export them or approve an AI request. Check the image for faces or personal details before sharing it."
+    ],
+    [
+      "Optional weather",
+      "If you save coordinates, Outfita sends them over HTTPS to Open-Meteo when requesting weather or forecasts. The service receives your IP address and may log requests. You can use city coordinates, or clear both fields and save to stop updates. See open-meteo.com/en/terms for the provider's policy."
+    ],
+    [
+      "Optional AI",
+      "After you confirm, photo recognition sends your selected photo to your configured provider. Outfit suggestions send eligible garment names, categories, warmth levels and the current temperature. Requests include your chosen model and API key. The provider receives your IP address and may retain inputs or outputs according to its own policy. Check that policy before sending data. Cancel to continue manually."
+    ],
+    [
+      "API keys",
+      "On Android, Outfita 1.9 protects saved API keys with Android Keystore and attempts to encrypt older keys on first access. In the web app, the key stays in memory for the current page. Remove the key in Settings and save to disable AI. Revoke a key with your provider if it may have been exposed."
+    ],
+    [
+      "Retention and deletion",
+      "Local records remain until you remove them or clear storage. Deleted items may remain in recovery snapshots. Settings → Delete local data removes the wardrobe, snapshots and preferences from this installation. It does not erase original photos, backups you exported, copies on other devices or data retained by external services. Contact those providers to request deletion."
+    ],
+    [
+      "Backups",
+      "JSON exports are unencrypted and may include photos. Store them privately and delete them separately. Outfita does not include your API key in wardrobe exports."
+    ],
+    [
+      "Contact",
+      "For support or privacy requests, email the address below. Your email address and message will be used to respond to your request. Do not send photos, passwords, API keys or wardrobe backups."
+    ]
+  ]
+}

@@ -7,7 +7,12 @@ const androidDir = path.join(__dirname, '..', 'android');
 const isWin = process.platform === 'win32';
 
 const gradlew = isWin ? 'gradlew.bat' : './gradlew';
-const task = process.argv[2] === 'debug' ? 'assembleDebug' : 'assembleRelease';
+const task =
+  process.argv[2] === 'bundle'
+    ? ':app:bundleRelease'
+    : process.argv[2] === 'debug'
+    ? ':app:assembleDebug'
+    : ':app:assembleRelease';
 
 try {
   execSync(`${gradlew} ${task}`, {
@@ -15,6 +20,6 @@ try {
     stdio: 'inherit',
   });
 } catch (err) {
-  console.error('\nAPK build failed:', err.message);
+  console.error('\nAndroid build failed:', err.message);
   process.exit(1);
 }

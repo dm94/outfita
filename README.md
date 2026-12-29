@@ -52,6 +52,12 @@ In Settings, choose **Export data**. Keep the file somewhere private. On the des
 
 Current builds read v1 and v2 backups. Import converts legacy category and color codes while preserving your names, tags and IDs. New exports use v2. Keep a v1 copy if you may return to an older version.
 
+For an unsigned Android App Bundle, run `npm run android:bundle`. Gradle writes `android/app/build/outputs/bundle/release/app-release.aab`. See the [Play candidate checklist](GOOGLE_PLAY_1.9.md) before signing or distributing a build.
+
+Read the [privacy policy](docs/privacy/index.html) or open **Settings → Privacy policy** in the app. Weather and AI are optional. Browser API keys last only until the page reloads.
+
+For support or privacy questions, email [support@deeme.dev](mailto:support@deeme.dev).
+
 ## Project guides
 
 - [Product scope](docs/product/00-PRD.md) and [roadmap](ROADMAP.md)

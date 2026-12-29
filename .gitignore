@@ -133,3 +133,5 @@ android/build/
 android/app/release/
 .externalNativeBuild
 *.apk
+*.aab
+*.apks

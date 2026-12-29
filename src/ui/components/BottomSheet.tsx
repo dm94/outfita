@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useEffect } from 'react';
 import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../theme/useTheme';
@@ -24,6 +25,7 @@ export function BottomSheet({
 }: BottomSheetProps): React.JSX.Element {
   const { theme } = useTheme();
   const styles = makeStyles(theme);
+  const insets = useSafeAreaInsets();
   const translateY = React.useRef(new Animated.Value(400)).current;
 
   useEffect(() => {
@@ -38,7 +40,15 @@ export function BottomSheet({
     <Modal visible={visible} transparent={true} animationType="none" onRequestClose={onClose}>
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
-        <Animated.View style={[styles.sheet, { transform: [{ translateY }] }]} testID={testID}>
+        <Animated.View
+          style={[
+            styles.sheet,
+            {
+              paddingBottom: Math.max(theme.spacing[6], insets.bottom),
+              transform: [{ translateY }],
+            },
+          ]}
+          testID={testID}>
           <View style={styles.handle} aria-hidden={true} />
           {title !== undefined && <Text style={styles.title}>{title}</Text>}
           {children}

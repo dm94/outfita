@@ -2,6 +2,7 @@ import type { Garment, Outfit } from '../../src/domain/types';
 import { createBackup } from '../../src/domain/backup';
 import { createMockAsyncStorage } from './mockAsyncStorage';
 import {
+  eraseLocalRows,
   createPerItemGarmentRepository,
   createWardrobe,
   writePerItemGarments,
@@ -393,4 +394,22 @@ describe('wardrobe reads and recovery', () => {
     expect(await garments.list()).toEqual(data);
     expect(batch.mock.calls.some(([group]) => group.length > 1)).toBe(true);
   });
+});
+
+it('erases queued wardrobe writes and snapshots but keeps unrelated origin data', async () => {
+  mockStore = new Map([
+    ['unrelated', 'keep'],
+    ['outfita.settings.v1', 'private'],
+    ['outfita.garments.v1.photo.orphan', 'photo'],
+  ]);
+  const storage = {
+    ...store(),
+    getAllKeys: async () => [...mockStore.keys()],
+    multiRemove: async (keys: string[]) => {
+      for (const key of keys) mockStore.delete(key);
+    },
+  };
+  const repo = createPerItemGarmentRepository(storage);
+  await Promise.all([repo.save(garment('one')), eraseLocalRows(storage)]);
+  expect([...mockStore.entries()]).toEqual([['unrelated', 'keep']]);
 });

@@ -4,6 +4,10 @@ export function visionEndpoint(input: string): string {
   return input.trim().replace(/\/+$/, '') || DEFAULT_VISION_BASE_URL;
 }
 
+export function isTrustedTransport(url: string): boolean {
+  return /^https:\/\/[a-z0-9.-]+(?::[0-9]+)?(?:\/[^\s?#\\]*)?$/i.test(visionEndpoint(url));
+}
+
 export function keyForEndpoint(
   saved: Pick<AppSettings, 'visionBaseUrl' | 'visionApiKey'>,
   url: string,

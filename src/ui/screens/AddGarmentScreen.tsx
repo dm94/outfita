@@ -1,3 +1,5 @@
+import { AiReport } from '../components/AiReport';
+import { AiConsent } from '../components/AiConsent';
 import { parsePrice, similarNames } from '../../domain/wardrobe';
 import React, { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -55,7 +57,9 @@ export function AddGarmentScreen({
   const [saving, setSaving] = useState(false);
 
   const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [confirmAi, setConfirmAi] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
+  const [hasAiResult, setHasAiResult] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
 
   const [tagDraft, setTagDraft] = useState('');
@@ -137,6 +141,7 @@ export function AddGarmentScreen({
     setAiLoading(true);
     try {
       const suggestion = await recognizeGarment(form.imageUri, settings);
+      setHasAiResult(true);
       const warmth = Math.min(3, Math.max(0, suggestion.warmth ?? 1)) as GarmentWarmth;
       setForm((f) => ({
         ...f,
@@ -210,12 +215,14 @@ export function AddGarmentScreen({
             variant="secondary"
             label={aiLoading ? 'Analyzing photo…' : 'Fill in with AI'}
             onPress={() => {
-              void onFillWithAi();
+              if (settings && isVisionConfigured(settings)) setConfirmAi(true);
+              else void onFillWithAi();
             }}
             disabled={aiLoading || picking}
             testID="add-garment-fill-ai"
           />
         )}
+        {hasAiResult && <AiReport feature="photo" />}
         {aiError !== null && (
           <Text style={[styles.error, { color: theme.colors.danger }]}>{aiError}</Text>
         )}
@@ -334,6 +341,16 @@ export function AddGarmentScreen({
           />
         </View>
       </ScrollView>
+      <AiConsent
+        photo={true}
+        endpoint={settings?.visionBaseUrl ?? ''}
+        visible={confirmAi}
+        onCancel={() => setConfirmAi(false)}
+        onSend={() => {
+          setConfirmAi(false);
+          void onFillWithAi();
+        }}
+      />
     </View>
   );
 }

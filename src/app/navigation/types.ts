@@ -11,6 +11,7 @@ export type RootStackParamList = {
 
   OutfitEditor: { readonly outfitId: string } | undefined;
 
+  Privacy: undefined;
   Stats: undefined;
 };
 
@@ -25,5 +26,6 @@ export const ROUTES = {
   ADD_GARMENT: 'AddGarment',
   GARMENT_DETAIL: 'GarmentDetail',
   OUTFIT_EDITOR: 'OutfitEditor',
+  PRIVACY: 'Privacy',
   STATS: 'Stats',
 } as const;
