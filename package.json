@@ -9,6 +9,7 @@
     "android:apk": "node scripts/build-apk.js",
     "android:apk:debug": "node scripts/build-apk.js debug",
     "web": "node scripts/web-dev.js",
+    "prebuild:web": "node -e \"require('node:fs').mkdirSync('web/dist', {recursive: true})\"",
     "build:web": "node node_modules/metro/src/cli.js build web/entry.js --platform web --out web/dist/bundle.js --config metro.config.js",
     "test": "jest",
     "test:watch": "jest --watch",
@@ -39,9 +40,9 @@
     "@babel/core": "^7.25.2",
     "@babel/preset-env": "^7.25.3",
     "@babel/runtime": "^7.25.0",
-    "@react-native-community/cli": "20.0.0",
-    "@react-native-community/cli-platform-android": "20.0.0",
-    "@react-native-community/cli-platform-ios": "20.0.0",
+    "@react-native-community/cli": "20.2.0",
+    "@react-native-community/cli-platform-android": "20.2.0",
+    "@react-native-community/cli-platform-ios": "20.2.0",
     "@react-native/babel-preset": "0.81.6",
     "@react-native/eslint-config": "0.81.6",
     "@react-native/metro-config": "0.81.6",
@@ -61,5 +62,10 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.31"
+    }
   }
 }
