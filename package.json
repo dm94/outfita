@@ -1,6 +1,6 @@
 {
   "name": "outfita",
-  "version": "0.0.1",
+  "version": "1.8.0",
   "private": true,
   "description": "A local-first wardrobe app for Android and the web. Plan outfits around the weather, track what you wear, and back up your clothes and photos.",
   "scripts": {

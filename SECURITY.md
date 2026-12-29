@@ -10,7 +10,7 @@ Weather requests send coordinates to Open-Meteo. AI features send wardrobe detai
 
 ## Android distribution
 
-Earlier builds used a debug keystore present in repository history. Treat that key as public. Never use it to authenticate a distribution build. Export your wardrobe before uninstalling an older build. Android requires a fresh installation when the signing certificate changes.
+Builds through v1.7 used a debug keystore from the previous repository. Treat that key as public. Never use it to authenticate a distribution build. Export your wardrobe before uninstalling an older build. Android requires a fresh installation when the signing certificate changes.
 
 CI produces an unsigned release APK. For distribution, maintainers must back up a dedicated signing key securely and set these GitHub Actions secrets.
 

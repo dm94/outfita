@@ -27,7 +27,7 @@ Install JDK 17, Android SDK 36, Build Tools 36.0.0 and NDK 27.1.12297006. Set AN
 | `npm run android:apk:debug` | debug/app-debug.apk (requires Metro)                |
 | `npm run android:apk`       | release/app-release-unsigned.apk (requires signing) |
 
-See [signing and data safety](SECURITY.md) before installing a new build. [Existing releases](https://github.com/dm94/outfita/releases) retain their original binaries and interface language.
+See [signing and data safety](SECURITY.md) before installing a new build. Find Android builds on the [releases page](https://github.com/dm94/outfita/releases).
 
 ## Moving your wardrobe
 
