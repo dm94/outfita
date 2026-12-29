@@ -1,0 +1,16 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "exactOptionalPropertyTypes": true,
+    "composite": false,
+    "types": ["react-native", "jest"],
+    "jsx": "react-native"
+  },
+  "include": ["src", "tests", "index.js"],
+  "exclude": ["node_modules", "web", "web/dist"],
+  "skipLibCheck": true
+}

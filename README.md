@@ -1,0 +1,44 @@
+# Outfita
+
+A local-first wardrobe app for Android and the web. Plan outfits around the weather, track what you wear, and back up your clothes and photos.
+
+- Add clothes from photos and organize them by category, color, warmth and tags.
+- Build outfits, plan a week and record what you wore. Review wear counts and cost per wear.
+- Use local suggestions or configure an optional AI service for photo analysis and outfit ideas.
+- Export your wardrobe to JSON and restore it on another device.
+
+## Run on the web
+
+Use Node.js 22 and npm. From the repository root, run
+
+```sh
+npm ci
+npm run web
+```
+
+Open [localhost:8081](http://localhost:8081). To build the web bundle, run `npm run build:web` and serve the `web/` directory over HTTP. Keep the same origin to access the same browser storage.
+
+## Run on Android
+
+Install JDK 17, Android SDK 36, Build Tools 36.0.0 and NDK 27.1.12297006. Set ANDROID_HOME and connect a 64-bit Android device or emulator (API 24 or later). After installing dependencies, run `npm run dev` and then `npm run android` in a second terminal.
+
+| Command                     | Output under android/app/build/outputs/apk/         |
+| --------------------------- | --------------------------------------------------- |
+| `npm run android:apk:debug` | debug/app-debug.apk (requires Metro)                |
+| `npm run android:apk`       | release/app-release-unsigned.apk (requires signing) |
+
+See [signing and data safety](SECURITY.md) before installing a new build. [Existing releases](https://github.com/dm94/outfita/releases) retain their original binaries and interface language.
+
+## Moving your wardrobe
+
+In Settings, choose **Export data**. Keep the file somewhere private. On the destination, choose **Import JSON file** on the web or paste the JSON, then confirm **Replace**. Export the destination wardrobe first if you need to keep it.
+
+Current builds read v1 and v2 backups. Import converts legacy category and color codes while preserving your names, tags and IDs. New exports use v2. Keep a v1 copy if you may return to an older version.
+
+## Project guides
+
+- [Product scope](docs/product/00-PRD.md) and [roadmap](ROADMAP.md)
+- [Architecture](docs/architecture/00-architecture.md) and [design system](docs/design/00-design-system.md)
+- [Development and testing](CONTRIBUTING.md)
+
+No license has been assigned to this project.

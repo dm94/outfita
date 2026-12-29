@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"],
+    "types": ["jest"],
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": false
+  },
+  "include": ["tests/**/*.ts", "tests/**/*.tsx", "src/**/*.test.ts", "src/**/*.test.tsx"],
+  "exclude": ["node_modules", "android", "ios", "web/dist", "babel.config.js", "metro.config.js"]
+}

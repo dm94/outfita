@@ -1,0 +1,80 @@
+import React, { useEffect } from 'react';
+import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useTheme } from '../theme/useTheme';
+import type { Theme } from '../theme/tokens';
+
+export interface BottomSheetProps {
+  /** Visible state (controlled). */
+  readonly visible: boolean;
+  /** Called when the user taps the backdrop or the close button. */
+  readonly onClose: () => void;
+  /** Sheet title. */
+  readonly title?: string;
+  /** Sheet content. */
+  readonly children: React.ReactNode;
+  readonly testID?: string;
+}
+
+export function BottomSheet({
+  visible,
+  onClose,
+  title,
+  children,
+  testID,
+}: BottomSheetProps): React.JSX.Element {
+  const { theme } = useTheme();
+  const styles = makeStyles(theme);
+  const translateY = React.useRef(new Animated.Value(400)).current;
+
+  useEffect(() => {
+    Animated.timing(translateY, {
+      toValue: visible ? 0 : 400,
+      duration: 220,
+      useNativeDriver: true,
+    }).start();
+  }, [visible, translateY]);
+
+  return (
+    <Modal visible={visible} transparent={true} animationType="none" onRequestClose={onClose}>
+      <View style={styles.overlay}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
+        <Animated.View style={[styles.sheet, { transform: [{ translateY }] }]} testID={testID}>
+          <View style={styles.handle} aria-hidden={true} />
+          {title !== undefined && <Text style={styles.title}>{title}</Text>}
+          {children}
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+}
+
+const makeStyles = (theme: Theme) =>
+  StyleSheet.create({
+    overlay: {
+      flex: 1,
+      justifyContent: 'flex-end',
+      backgroundColor: 'rgba(0,0,0,0.45)',
+    },
+    sheet: {
+      backgroundColor: theme.colors.surface,
+      borderTopLeftRadius: theme.radius.lg,
+      borderTopRightRadius: theme.radius.lg,
+      paddingBottom: theme.spacing[6],
+      maxHeight: '85%',
+    },
+    handle: {
+      alignSelf: 'center',
+      width: 40,
+      height: 4,
+      borderRadius: theme.radius.pill,
+      backgroundColor: theme.colors.outline,
+      marginTop: theme.spacing[2],
+      marginBottom: theme.spacing[2],
+    },
+    title: {
+      ...theme.typography.h3,
+      color: theme.colors.onBg,
+      paddingHorizontal: theme.spacing[4],
+      marginBottom: theme.spacing[3],
+    },
+  });
