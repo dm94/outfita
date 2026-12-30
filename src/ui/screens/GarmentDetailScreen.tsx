@@ -21,6 +21,7 @@ import {
   warmthLabel,
   warmthOptions,
   colorsLabel,
+  colorSwatch,
 } from './labels';
 import type { RootStackScreenProps } from '../../app/navigation/types';
 import { useI18n } from '../i18n/useI18n';
@@ -211,6 +212,7 @@ export function GarmentDetailScreen({
             <Chip
               key={option.value}
               label={option.label}
+              swatch={colorSwatch(option.value, theme.mode)}
               variant={form.colors.includes(option.value) ? 'selected' : 'default'}
               onPress={() => {
                 const has = form.colors.includes(option.value);

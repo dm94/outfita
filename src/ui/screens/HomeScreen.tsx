@@ -4,7 +4,7 @@ import { WardrobeCalendar } from './WardrobeCalendar';
 import { thermalFeel, warmthRangeFor } from '../../domain/recommendation';
 import { WearButton } from './WearButton';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Image, StyleSheet, Text, View, type ImageStyle } from 'react-native';
+import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
 import { repositories } from '../../data/repositories/repositoryFactory';
 import {
   recommend,
@@ -25,7 +25,13 @@ import type { AiOutfitSuggestion } from '../../services/types';
 import { useTheme } from '../theme/useTheme';
 import type { Theme } from '../theme/tokens';
 import { Button, Card, EmptyState, Header } from '../components';
-import { CloudIcon, HangerIcon, HeartIcon, SparklesIcon } from '../components/icons';
+import {
+  ChevronRightIcon,
+  CloudIcon,
+  HangerIcon,
+  HeartIcon,
+  SparklesIcon,
+} from '../components/icons';
 import { categoryLabel } from './labels';
 import type { RootStackScreenProps } from '../../app/navigation/types';
 import { useI18n } from '../i18n/useI18n';
@@ -101,7 +107,7 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
 
   const effectiveTemperatureC = weather?.temperatureC ?? FALLBACK_TEMPERATURE_C;
   const weatherLabel = useMemo(() => {
-    const temp = `${effectiveTemperatureC.toFixed(1).replace(/\.0$/, '')} °C`;
+    const temp = `${effectiveTemperatureC.toFixed(1).replace(/\\.0$/, '')} °C`;
     if (weather !== null) return t('home.weather.current', { temp });
     if (weatherLoading) return t('home.weather.checking');
     if (settings.latitude !== null && settings.longitude !== null)
@@ -144,6 +150,8 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
   const favoriteOutfits = [...outfits].sort(
     (a, b) => Number(b.favorite) - Number(a.favorite) || b.createdAt - a.createdAt,
   );
+  const gridData: readonly (Garment | null)[] =
+    garments.length % 2 === 1 ? [...garments, null] : garments;
 
   const onAskAi = useCallback(async (): Promise<void> => {
     if (aiLoading || weatherLoading) return;
@@ -198,46 +206,41 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
       />
 
       <FlatList
-        data={garments}
-        keyExtractor={(g) => g.id}
+        data={gridData}
+        keyExtractor={(g) => (g === null ? 'grid-spacer' : g.id)}
+        numColumns={2}
+        columnWrapperStyle={styles.gridRow}
         contentContainerStyle={styles.list}
-        renderItem={({ item }) => (
-          <Card
-            variant="interactive"
-            onPress={() => {
-              navigation.navigate('GarmentDetail', { garmentId: item.id });
-            }}
-            style={styles.garmentCard}>
-            <View style={styles.garmentRow}>
-              <Image source={{ uri: item.imageUri }} style={garmentThumb(theme)} />
-              <View style={styles.garmentText}>
-                <Text style={styles.garmentName}>{item.name}</Text>
-                <Text style={styles.garmentMeta}>
-                  {categoryLabel(t, item.category)} · {t('common.wears', { count: item.wearCount })}
-                  {item.inLaundry ? ` · ${t('common.inLaundry')}` : ''}
-                </Text>
-              </View>
+        renderItem={({ item }) =>
+          item === null ? (
+            <View style={styles.gridCell} />
+          ) : (
+            <View style={styles.gridCell}>
+              <Card
+                variant="interactive"
+                onPress={() => {
+                  navigation.navigate('GarmentDetail', { garmentId: item.id });
+                }}
+                accessibilityLabel={item.name}
+                style={styles.garmentCard}>
+                <Image source={{ uri: item.imageUri }} style={garmentThumb(theme)} />
+                <View style={styles.garmentText}>
+                  <Text style={styles.garmentName} numberOfLines={1}>
+                    {item.name}
+                  </Text>
+                  <Text style={styles.garmentMeta} numberOfLines={1}>
+                    {categoryLabel(t, item.category)} ·{' '}
+                    {t('common.wears', { count: item.wearCount })}
+                    {item.inLaundry ? ` · ${t('common.inLaundry')}` : ''}
+                  </Text>
+                </View>
+              </Card>
             </View>
-          </Card>
-        )}
+          )
+        }
         ListHeaderComponent={
           <View style={styles.headerGap}>
-            {!!failure && <Text style={{ color: theme.colors.danger }}>{failure}</Text>}
-            {garments.length > 0 && (
-              <WardrobeCalendar
-                garments={garments}
-                outfits={outfits}
-                settings={settings}
-                undo={async (time) => {
-                  await repositories.undoWear(time);
-                  await refresh();
-                }}
-                save={async (outfit) => {
-                  await repositories.outfitRepository.save(outfit);
-                  setOutfits((previous) => previous.map((o) => (o.id === outfit.id ? outfit : o)));
-                }}
-              />
-            )}
+            {!!failure && <Text style={styles.error}>{failure}</Text>}
             {garments.length === 0 ? (
               <EmptyState
                 icon={<HangerIcon size={48} color={theme.colors.onBgFaint} />}
@@ -253,12 +256,12 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
               <View>
                 <View style={styles.sectionHeader}>
                   <Text style={styles.section}>{t('home.today')}</Text>
-                  <View style={styles.weatherRow}>
-                    <CloudIcon size={14} color={theme.colors.onBgFaint} />
-                    <Text style={styles.sectionHint} testID="home-weather">
-                      {weatherLabel}
-                    </Text>
-                  </View>
+                </View>
+                <View style={styles.weatherRow}>
+                  <CloudIcon size={15} color={theme.colors.onBgMuted} />
+                  <Text style={styles.weatherText} testID="home-weather">
+                    {weatherLabel}
+                  </Text>
                 </View>
                 {suggestions.length === 0 ? (
                   <Text style={styles.hint}>
@@ -273,7 +276,7 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
                         {s.favorite && <HeartIcon size={18} color={theme.colors.accent} />}
                         <Text style={styles.suggestionName}>{s.name}</Text>
                       </View>
-                      <Text style={styles.hint}>
+                      <Text style={styles.suggestionMeta}>
                         {t('home.suggestion.meta', {
                           min: minWarmth,
                           max: maxWarmth,
@@ -311,8 +314,8 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
 
                 <View style={styles.aiBlock}>
                   <View style={styles.aiHeaderRow}>
-                    <SparklesIcon size={16} color={theme.colors.accent} />
-                    <Text style={styles.sectionHint}>AI</Text>
+                    <SparklesIcon size={15} color={theme.colors.accent} />
+                    <Text style={styles.aiLabel}>AI</Text>
                   </View>
                   <Button
                     variant="secondary"
@@ -326,7 +329,7 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
                     testID="home-ask-ai"
                   />
                   {aiError !== null && (
-                    <Card style={styles.aiErrorCard} accent="accent">
+                    <Card style={styles.aiErrorCard} accent="danger">
                       <Text style={styles.aiErrorText} testID="home-ai-error">
                         {aiError}
                       </Text>
@@ -347,7 +350,26 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
                     </Card>
                   ))}
                 </View>
-                <View style={[styles.sectionHeader, styles.newSection]}>
+
+                <View style={styles.calendarBlock}>
+                  <WardrobeCalendar
+                    garments={garments}
+                    outfits={outfits}
+                    settings={settings}
+                    undo={async (time) => {
+                      await repositories.undoWear(time);
+                      await refresh();
+                    }}
+                    save={async (outfit) => {
+                      await repositories.outfitRepository.save(outfit);
+                      setOutfits((previous) =>
+                        previous.map((o) => (o.id === outfit.id ? outfit : o)),
+                      );
+                    }}
+                  />
+                </View>
+
+                <View style={styles.sectionHeader}>
                   <Text style={styles.section}>{t('home.wardrobe')}</Text>
                 </View>
               </View>
@@ -355,8 +377,8 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
           </View>
         }
         ListFooterComponent={
-          <View style={styles.headerGap}>
-            <View style={styles.sectionHeader}>
+          <View style={styles.footerGap}>
+            <View style={[styles.sectionHeader, styles.outfitsHeader]}>
               <Text style={styles.section}>{t('home.outfits')}</Text>
               <Button
                 variant="ghost"
@@ -381,11 +403,19 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
                   }}
                   accessibilityLabel={t('home.editOutfitA11y', { name: o.name })}
                   testID={`home-outfit-${o.id}`}>
-                  <Text style={styles.outfitName}>{o.name}</Text>
-                  <Text style={styles.garmentMeta}>
-                    {t('common.items', { count: o.garmentIds.length })} ·{' '}
-                    {t('common.wears', { count: o.wearCount })}
-                  </Text>
+                  <View style={styles.outfitRow}>
+                    <View style={styles.outfitText}>
+                      <View style={styles.suggestionNameRow}>
+                        {o.favorite && <HeartIcon size={16} color={theme.colors.accent} />}
+                        <Text style={styles.outfitName}>{o.name}</Text>
+                      </View>
+                      <Text style={styles.garmentMeta}>
+                        {t('common.items', { count: o.garmentIds.length })} ·{' '}
+                        {t('common.wears', { count: o.wearCount })}
+                      </Text>
+                    </View>
+                    <ChevronRightIcon size={18} color={theme.colors.onBgFaint} />
+                  </View>
                 </Card>
               ))
             )}
@@ -407,19 +437,19 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
   );
 }
 
-function suggestionThumb(theme: Theme): ImageStyle {
+function suggestionThumb(theme: Theme) {
   return {
-    width: 64,
-    height: 64,
+    width: 72,
+    height: 72,
     borderRadius: theme.radius.sm,
     backgroundColor: theme.colors.skeleton,
   };
 }
 
-function garmentThumb(theme: Theme): ImageStyle {
+function garmentThumb(theme: Theme): React.ComponentProps<typeof Image>['style'] {
   return {
-    width: 56,
-    height: 56,
+    width: '100%',
+    aspectRatio: 1,
     borderRadius: theme.radius.sm,
     backgroundColor: theme.colors.skeleton,
   };
@@ -437,35 +467,49 @@ const makeStyles = (theme: Theme) =>
     headerGap: {
       paddingTop: theme.spacing[3],
     },
+    footerGap: {
+      paddingTop: theme.spacing[4],
+    },
+    gridRow: {
+      gap: theme.spacing[3],
+    },
     sectionHeader: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-    },
-    newSection: {
       marginTop: theme.spacing[4],
+    },
+    outfitsHeader: {
+      marginTop: 0,
     },
     section: {
       ...theme.typography.h2,
       color: theme.colors.onBg,
     },
-    sectionHint: {
-      ...theme.typography.caption,
-      color: theme.colors.onBgFaint,
-    },
     weatherRow: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing[1],
+      marginTop: theme.spacing[1],
+    },
+    weatherText: {
+      ...theme.typography.caption,
+      color: theme.colors.onBgMuted,
+      flex: 1,
     },
     hint: {
       ...theme.typography.body,
       color: theme.colors.onBgMuted,
       marginTop: theme.spacing[2],
     },
+    error: {
+      ...theme.typography.body,
+      color: theme.colors.danger,
+      marginBottom: theme.spacing[2],
+    },
     suggestionCard: {
       padding: theme.spacing[3],
-      marginTop: theme.spacing[2],
+      marginTop: theme.spacing[3],
       gap: theme.spacing[2],
     },
     suggestionName: {
@@ -478,21 +522,27 @@ const makeStyles = (theme: Theme) =>
       alignItems: 'center',
       gap: theme.spacing[2],
     },
+    suggestionMeta: {
+      ...theme.typography.caption,
+      color: theme.colors.onBgMuted,
+    },
     thumbRow: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       gap: theme.spacing[2],
     },
     garmentCard: {
-      marginTop: theme.spacing[2],
-      padding: theme.spacing[3],
+      marginTop: theme.spacing[3],
+      padding: theme.spacing[2],
+      gap: theme.spacing[2],
     },
-    garmentRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: theme.spacing[3],
+    gridCell: {
+      flex: 1,
     },
     garmentText: {
-      flex: 1,
+      paddingHorizontal: theme.spacing[1],
+      paddingBottom: theme.spacing[1],
+      gap: 2,
     },
     garmentName: {
       ...theme.typography.bodyStrong,
@@ -500,30 +550,45 @@ const makeStyles = (theme: Theme) =>
     },
     garmentMeta: {
       ...theme.typography.caption,
-      color: theme.colors.onBgFaint,
+      color: theme.colors.onBgMuted,
     },
     outfitCard: {
       padding: theme.spacing[3],
       marginTop: theme.spacing[2],
     },
+    outfitRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing[2],
+    },
+    outfitText: {
+      flex: 1,
+      gap: 2,
+    },
     outfitName: {
       ...theme.typography.h3,
       color: theme.colors.onBg,
+      flex: 1,
     },
     bottomPadding: {
       height: theme.spacing[6],
     },
     aiBlock: {
       gap: theme.spacing[2],
-      marginTop: theme.spacing[2],
+      marginTop: theme.spacing[4],
     },
     aiHeaderRow: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing[2],
     },
+    aiLabel: {
+      ...theme.typography.label,
+      color: theme.colors.onBgMuted,
+    },
     aiErrorCard: {
       gap: theme.spacing[1],
+      padding: theme.spacing[3],
     },
     aiErrorText: {
       ...theme.typography.caption,
@@ -531,6 +596,7 @@ const makeStyles = (theme: Theme) =>
     },
     aiCard: {
       gap: theme.spacing[2],
+      padding: theme.spacing[3],
     },
     aiBadge: {
       ...theme.typography.caption,
@@ -541,8 +607,7 @@ const makeStyles = (theme: Theme) =>
       ...theme.typography.body,
       color: theme.colors.onBg,
     },
-    suggestionMeta: {
-      ...theme.typography.caption,
-      color: theme.colors.onBgMuted,
+    calendarBlock: {
+      marginTop: theme.spacing[4],
     },
   });

@@ -34,6 +34,11 @@ export const en = {
 
   'settings.section.language': 'Language',
   'settings.languageHint': 'Change the language of the app immediately.',
+  'settings.section.appearance': 'Appearance',
+  'settings.appearanceHint': 'Choose the app theme or follow your device.',
+  'settings.appearance.system': 'System',
+  'settings.appearance.light': 'Light',
+  'settings.appearance.dark': 'Dark',
   'settings.intro':
     'Set your temperature preferences, add a location for weather updates, and configure photo recognition.',
   'settings.privacy': 'Privacy policy',
@@ -223,6 +228,9 @@ export const en = {
   'stats.error': 'Could not load wardrobe data.',
   'stats.loading': 'Calculating statistics…',
   'stats.overview': 'Overview',
+  'stats.itemsLabel': 'Items',
+  'stats.outfitsLabel': 'Outfits',
+  'stats.favoritesLabel': 'Favorites',
   'stats.totalsA11y': 'Total items: {items}. Total outfits: {outfits}.',
   'stats.byCategory': 'Items by category',
   'stats.noItems': 'No items yet.',

@@ -53,7 +53,7 @@ export function WearButton({ items, outfit, label, disabled, onWear, testID }: P
           visible
           onClose={() => setConfirming(false)}
           title={repeated ? t('wear.anotherTitle') : t('wear.alreadyTitle')}>
-          <View style={{ paddingHorizontal: theme.spacing[4], gap: 12 }}>
+          <View style={{ gap: theme.spacing[3] }}>
             <Text style={{ color: theme.colors.onBg }}>
               {outfit && repeated ? t('wear.alreadyWore', { name: outfit.name }) : null}
               {items.length === 1 && !outfit ? t('wear.singleHint') : t('wear.multiHint')}

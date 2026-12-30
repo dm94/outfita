@@ -10,6 +10,8 @@ export interface ButtonProps {
   readonly variant?: ButtonVariant;
   /** Button text. */
   readonly label: string;
+  /** Optional leading icon rendered before the label. */
+  readonly icon?: React.ReactNode;
   /** Called on tap. */
   readonly onPress?: () => void;
   /** Disabled state: opacity 0.45, no press feedback. */
@@ -22,16 +24,12 @@ export interface ButtonProps {
   readonly testID?: string;
 }
 
-const HEIGHTS: Record<ButtonVariant, number> = {
-  primary: 52,
-  secondary: 48,
-  destructive: 48,
-  ghost: 44,
-};
+const HEIGHT = 48;
 
 export function Button({
   variant = 'primary',
   label,
+  icon,
   onPress,
   disabled = false,
   loading = false,
@@ -84,7 +82,10 @@ export function Button({
         {loading ? (
           <ActivityIndicator color={foreground} />
         ) : (
-          <Text style={[styles.label, { color: foreground }]}>{label}</Text>
+          <View style={styles.labelRow}>
+            {icon}
+            <Text style={[styles.label, { color: foreground }]}>{label}</Text>
+          </View>
         )}
       </Pressable>
     </View>
@@ -101,21 +102,21 @@ const makeStyles = (theme: Theme) =>
       justifyContent: 'center',
       borderRadius: theme.radius.md,
       paddingHorizontal: theme.spacing[4],
+      minHeight: HEIGHT,
     },
-    primary: {
-      minHeight: HEIGHTS.primary,
-    },
+    primary: {},
     secondary: {
-      minHeight: HEIGHTS.secondary,
       borderWidth: 1,
       borderColor: theme.colors.outline,
     },
-    destructive: {
-      minHeight: HEIGHTS.destructive,
-    },
+    destructive: {},
     ghost: {
-      minHeight: HEIGHTS.ghost,
       alignSelf: 'flex-start',
+    },
+    labelRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing[2],
     },
     label: {
       ...theme.typography.bodyStrong,

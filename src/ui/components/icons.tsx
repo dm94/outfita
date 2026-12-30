@@ -98,6 +98,99 @@ export function ChevronLeftIcon({ size = 26, color }: IconProps): React.JSX.Elem
   );
 }
 
+export function CheckIcon({ size = 16, color }: IconProps): React.JSX.Element {
+  const stroke = Math.max(2, Math.round(size / 8));
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        style={{
+          width: size * 0.42,
+          height: size * 0.78,
+          borderRightWidth: stroke,
+          borderBottomWidth: stroke,
+          borderColor: color,
+          borderBottomRightRadius: stroke * 0.8,
+          transform: [{ rotate: '45deg' }],
+          marginTop: -size * 0.12,
+        }}
+      />
+    </View>
+  );
+}
+
+export function ChevronRightIcon({ size = 18, color }: IconProps): React.JSX.Element {
+  const stroke = Math.max(2, size / 9);
+  const box = size * 0.58;
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        style={{
+          width: box,
+          height: box,
+          borderTopWidth: stroke,
+          borderRightWidth: stroke,
+          borderColor: color,
+          borderTopRightRadius: stroke * 1.6,
+          transform: [{ rotate: '45deg' }],
+          marginRight: stroke * 0.8,
+        }}
+      />
+    </View>
+  );
+}
+
+export function CalendarIcon({ size = 20, color }: IconProps): React.JSX.Element {
+  const stroke = Math.max(2, Math.round(size / 10));
+  return (
+    <View style={{ width: size, height: size }}>
+      <View
+        style={{
+          position: 'absolute',
+          top: size * 0.16,
+          left: size * 0.06,
+          width: size * 0.88,
+          height: size * 0.78,
+          borderRadius: size * 0.16,
+          borderWidth: stroke,
+          borderColor: color,
+        }}
+      />
+      <View
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: size * 0.27,
+          width: stroke,
+          height: size * 0.3,
+          borderRadius: stroke / 2,
+          backgroundColor: color,
+        }}
+      />
+      <View
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: size * 0.73 - stroke,
+          width: stroke,
+          height: size * 0.3,
+          borderRadius: stroke / 2,
+          backgroundColor: color,
+        }}
+      />
+      <View
+        style={{
+          position: 'absolute',
+          top: size * 0.42,
+          left: size * 0.06 + stroke,
+          width: size * 0.88 - stroke * 2,
+          height: stroke,
+          backgroundColor: color,
+        }}
+      />
+    </View>
+  );
+}
+
 export function HeartIcon({ size = 22, color }: IconProps): React.JSX.Element {
   const side = size * 0.55;
   return (

@@ -5,7 +5,7 @@ import { newId, validateOutfit, type Garment, type Outfit } from '../../domain';
 import { useTheme } from '../theme/useTheme';
 import type { Theme } from '../theme/tokens';
 import { BottomSheet, Button, Card, Header, TextInput } from '../components';
-import { HeartIcon } from '../components/icons';
+import { CheckIcon, HeartIcon } from '../components/icons';
 import { categoryLabel } from './labels';
 import type { RootStackScreenProps } from '../../app/navigation/types';
 import { useI18n } from '../i18n/useI18n';
@@ -191,8 +191,9 @@ export function OutfitEditorScreen({
                           borderColor: selected ? theme.colors.primary : theme.colors.outline,
                           backgroundColor: selected ? theme.colors.primary : 'transparent',
                         },
-                      ]}
-                    />
+                      ]}>
+                      {selected && <CheckIcon size={14} color={theme.colors.onPrimary} />}
+                    </View>
                   </View>
                 </Card>
               );
@@ -299,6 +300,8 @@ const makeStyles = (theme: Theme) =>
       height: 24,
       borderRadius: 12,
       borderWidth: 2,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     footer: {
       marginTop: theme.spacing[4],

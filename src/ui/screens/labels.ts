@@ -72,6 +72,10 @@ export const COLOR_HEX: Record<GarmentColor, readonly [string, string]> = {
   beige: ['#D8C7A9', '#D8C7A9'],
 };
 
+export function colorSwatch(color: GarmentColor, mode: 'light' | 'dark' | 'system'): string {
+  return COLOR_HEX[color][mode === 'dark' ? 1 : 0];
+}
+
 export const WARMTH_KEY: Record<GarmentWarmth, `warmth.${GarmentWarmth}`> = {
   0: 'warmth.0',
   1: 'warmth.1',

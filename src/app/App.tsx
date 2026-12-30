@@ -1,6 +1,6 @@
 import React from 'react';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { StatusBar, StyleSheet, Platform } from 'react-native';
+import { StatusBar, StyleSheet, Platform, View } from 'react-native';
 import { NavigationContainer, DarkTheme, DefaultTheme } from '@react-navigation/native';
 import { ThemeProvider } from '../ui/theme/ThemeContext';
 import { useTheme } from '../ui/theme/useTheme';
@@ -28,9 +28,11 @@ function ThemedApp(): React.JSX.Element {
       edges={Platform.OS === 'android' ? ['top', 'left', 'right', 'bottom'] : []}
       style={[styles.safe, { backgroundColor: theme.colors.bg }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-      <NavigationContainer theme={navTheme}>
-        <RootNavigator />
-      </NavigationContainer>
+      <View style={styles.frame}>
+        <NavigationContainer theme={navTheme}>
+          <RootNavigator />
+        </NavigationContainer>
+      </View>
     </SafeAreaView>
   );
 }
@@ -49,4 +51,11 @@ export default App;
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: 'transparent' },
+  frame: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
+    backgroundColor: 'transparent',
+  },
 });

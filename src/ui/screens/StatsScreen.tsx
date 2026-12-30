@@ -13,7 +13,7 @@ import { categoryLabel } from './labels';
 import { useTheme } from '../theme/useTheme';
 import type { Theme } from '../theme/tokens';
 import { Card, Header, EmptyState } from '../components';
-import { HangerIcon } from '../components/icons';
+import { HangerIcon, HeartIcon } from '../components/icons';
 import type { RootStackScreenProps } from '../../app/navigation/types';
 import { t as translateMessage } from '../../i18n';
 import { useI18n } from '../i18n/useI18n';
@@ -38,6 +38,31 @@ export function outfitStatLine(o: Outfit, nowMs: number): string {
   const wears = translateMessage('common.wears', { count: o.wearCount });
   const favorite = o.favorite ? ` · ${translateMessage('stats.favorite')}` : '';
   return `${o.name} · ${wears}${favorite} · ${lastWornLabel(o.lastWornAt, nowMs)}`;
+}
+
+function StatRow({
+  name,
+  meta,
+  value,
+  theme,
+}: {
+  readonly name: string;
+  readonly meta: string;
+  readonly value?: string;
+  readonly theme: Theme;
+}): React.JSX.Element {
+  const styles = makeStyles(theme);
+  return (
+    <View style={styles.row}>
+      <View style={styles.rowText}>
+        <Text style={styles.rowName} numberOfLines={1}>
+          {name}
+        </Text>
+        <Text style={styles.rowMeta}>{meta}</Text>
+      </View>
+      {value !== undefined && <Text style={styles.rowValue}>{value}</Text>}
+    </View>
+  );
 }
 
 export function StatsScreen({ navigation }: RootStackScreenProps<'Stats'>): React.JSX.Element {
@@ -72,6 +97,14 @@ export function StatsScreen({ navigation }: RootStackScreenProps<'Stats'>): Reac
     };
   }, []);
 
+  const now = Date.now();
+  const categories = stats
+    ? GARMENT_CATEGORIES.filter((c) => stats.byCategory[c] > 0)
+    : [];
+  const maxCategory = stats
+    ? Math.max(1, ...categories.map((c) => stats.byCategory[c]))
+    : 1;
+
   return (
     <View style={styles.root}>
       <Header
@@ -81,106 +114,161 @@ export function StatsScreen({ navigation }: RootStackScreenProps<'Stats'>): Reac
           navigation.goBack();
         }}
       />
-      <ScrollView contentContainerStyle={styles.body} accessible={true}>
+      <ScrollView contentContainerStyle={styles.body}>
         {stats === null ? (
-          <Text style={styles.sectionHint} testID="stats-loading">
+          <Text style={styles.hint} testID="stats-loading">
             {failed ? t('stats.error') : t('stats.loading')}
           </Text>
         ) : (
-          <View testID="stats-content">
-            <Text style={styles.groupTitle}>{t('stats.overview')}</Text>
+          <View testID="stats-content" style={styles.sections}>
             <Card
-              style={styles.card}
+              style={styles.overviewCard}
               accessibilityLabel={t('stats.totalsA11y', {
                 items: stats.totalGarments,
                 outfits: stats.totalOutfits,
               })}>
-              <Text style={styles.itemStrong} testID="stats-totals">
-                {t('common.items', { count: stats.totalGarments })} ·{' '}
-                {t('common.outfits', { count: stats.totalOutfits })} ·{' '}
-                {t('common.favorites', { count: stats.favoriteOutfits })}
-              </Text>
+              <View style={styles.overviewItem} testID="stats-totals">
+                <Text style={styles.overviewValue}>{stats.totalGarments}</Text>
+                <Text style={styles.overviewLabel}>{t('stats.itemsLabel')}</Text>
+              </View>
+              <View style={styles.overviewDivider} />
+              <View style={styles.overviewItem}>
+                <Text style={styles.overviewValue}>{stats.totalOutfits}</Text>
+                <Text style={styles.overviewLabel}>{t('stats.outfitsLabel')}</Text>
+              </View>
+              <View style={styles.overviewDivider} />
+              <View style={styles.overviewItem}>
+                <Text style={styles.overviewValue}>{stats.favoriteOutfits}</Text>
+                <Text style={styles.overviewLabel}>{t('stats.favoritesLabel')}</Text>
+              </View>
             </Card>
 
-            <Text style={styles.groupTitle}>{t('stats.byCategory')}</Text>
-            <Card style={styles.card}>
-              {GARMENT_CATEGORIES.filter((c) => stats.byCategory[c] > 0).map((c) => (
-                <Text key={c} style={styles.item} testID={`stats-cat-${c}`}>
-                  {categoryLabel(t, c)}: {stats.byCategory[c]}
-                </Text>
-              ))}
-              {stats.totalGarments === 0 && <Text style={styles.item}>{t('stats.noItems')}</Text>}
-            </Card>
-
-            <Text style={styles.groupTitle}>{t('stats.mostWorn')}</Text>
-            {stats.mostWornGarments.length === 0 ? (
-              <Text style={styles.sectionHint}>{t('stats.noWears')}</Text>
-            ) : (
+            <View style={styles.group}>
+              <Text style={styles.groupTitle}>{t('stats.byCategory')}</Text>
               <Card style={styles.card}>
-                {stats.mostWornGarments.map((g) => (
-                  <Text key={g.id} style={styles.item}>
-                    {garmentStatLine(g, Date.now())}
-                  </Text>
+                {categories.map((c) => (
+                  <View key={c} style={styles.categoryRow} testID={`stats-cat-${c}`}>
+                    <View style={styles.categoryHead}>
+                      <Text style={styles.rowName}>{categoryLabel(t, c)}</Text>
+                      <Text style={styles.rowValue}>{stats.byCategory[c]}</Text>
+                    </View>
+                    <View style={styles.barTrack}>
+                      <View
+                        style={[
+                          styles.barFill,
+                          { width: `${(stats.byCategory[c] / maxCategory) * 100}%` },
+                        ]}
+                      />
+                    </View>
+                  </View>
                 ))}
+                {stats.totalGarments === 0 && <Text style={styles.hint}>{t('stats.noItems')}</Text>}
               </Card>
-            )}
+            </View>
 
-            <Text style={styles.groupTitle}>{t('stats.leastWorn')}</Text>
-            {stats.leastWornGarments.length === 0 ? (
-              <Text style={styles.sectionHint}>{t('stats.addItems')}</Text>
-            ) : (
-              <Card style={styles.card}>
-                {stats.leastWornGarments.map((g) => (
-                  <Text key={g.id} style={styles.item}>
-                    {garmentStatLine(g, Date.now())}
-                  </Text>
-                ))}
-              </Card>
-            )}
+            <View style={styles.group}>
+              <Text style={styles.groupTitle}>{t('stats.mostWorn')}</Text>
+              {stats.mostWornGarments.length === 0 ? (
+                <Text style={styles.hint}>{t('stats.noWears')}</Text>
+              ) : (
+                <Card style={styles.card}>
+                  {stats.mostWornGarments.map((g) => (
+                    <StatRow
+                      key={g.id}
+                      theme={theme}
+                      name={g.name}
+                      meta={lastWornLabel(g.lastWornAt, now)}
+                      value={t('common.wears', { count: g.wearCount })}
+                    />
+                  ))}
+                </Card>
+              )}
+            </View>
 
-            <Text style={styles.groupTitle}>{t('stats.recentlyWorn')}</Text>
-            {stats.mostRecentlyWorn.length === 0 ? (
-              <Text style={styles.sectionHint}>{t('stats.recentlyHint')}</Text>
-            ) : (
-              <Card style={styles.card}>
-                {stats.mostRecentlyWorn.map((g) => (
-                  <Text key={g.id} style={styles.item}>
-                    {garmentStatLine(g, Date.now())}
-                  </Text>
-                ))}
-              </Card>
-            )}
+            <View style={styles.group}>
+              <Text style={styles.groupTitle}>{t('stats.leastWorn')}</Text>
+              {stats.leastWornGarments.length === 0 ? (
+                <Text style={styles.hint}>{t('stats.addItems')}</Text>
+              ) : (
+                <Card style={styles.card}>
+                  {stats.leastWornGarments.map((g) => (
+                    <StatRow
+                      key={g.id}
+                      theme={theme}
+                      name={g.name}
+                      meta={lastWornLabel(g.lastWornAt, now)}
+                      value={t('common.wears', { count: g.wearCount })}
+                    />
+                  ))}
+                </Card>
+              )}
+            </View>
 
-            <Text style={styles.groupTitle}>{t('stats.unworn')}</Text>
-            {stats.unusedGarments.length === 0 ? (
-              <Text style={styles.sectionHint}>{t('stats.unwornNone')}</Text>
-            ) : (
-              <Card style={styles.card}>
-                {stats.unusedGarments.map((g) => (
-                  <Text key={g.id} style={styles.item}>
-                    {garmentStatLine(g, Date.now())}
-                  </Text>
-                ))}
-              </Card>
-            )}
+            <View style={styles.group}>
+              <Text style={styles.groupTitle}>{t('stats.recentlyWorn')}</Text>
+              {stats.mostRecentlyWorn.length === 0 ? (
+                <Text style={styles.hint}>{t('stats.recentlyHint')}</Text>
+              ) : (
+                <Card style={styles.card}>
+                  {stats.mostRecentlyWorn.map((g) => (
+                    <StatRow
+                      key={g.id}
+                      theme={theme}
+                      name={g.name}
+                      meta={lastWornLabel(g.lastWornAt, now)}
+                      value={t('common.wears', { count: g.wearCount })}
+                    />
+                  ))}
+                </Card>
+              )}
+            </View>
 
-            <Text style={styles.groupTitle}>{t('stats.mostWornOutfits')}</Text>
-            {stats.mostWornOutfits.length === 0 ? (
-              <EmptyState
-                icon={<HangerIcon size={40} color={theme.colors.onBgFaint} />}
-                title={t('stats.noOutfitsTitle')}
-                message={t('stats.noOutfitsMessage')}
-                testID="stats-empty-outfits"
-              />
-            ) : (
-              <Card style={styles.card}>
-                {stats.mostWornOutfits.map((o) => (
-                  <Text key={o.id} style={styles.item}>
-                    {outfitStatLine(o, Date.now())}
-                  </Text>
-                ))}
-              </Card>
-            )}
+            <View style={styles.group}>
+              <Text style={styles.groupTitle}>{t('stats.unworn')}</Text>
+              {stats.unusedGarments.length === 0 ? (
+                <Text style={styles.hint}>{t('stats.unwornNone')}</Text>
+              ) : (
+                <Card style={styles.card}>
+                  {stats.unusedGarments.map((g) => (
+                    <StatRow
+                      key={g.id}
+                      theme={theme}
+                      name={g.name}
+                      meta={lastWornLabel(g.lastWornAt, now)}
+                      value={t('common.wears', { count: g.wearCount })}
+                    />
+                  ))}
+                </Card>
+              )}
+            </View>
+
+            <View style={styles.group}>
+              <Text style={styles.groupTitle}>{t('stats.mostWornOutfits')}</Text>
+              {stats.mostWornOutfits.length === 0 ? (
+                <EmptyState
+                  icon={<HangerIcon size={40} color={theme.colors.onBgFaint} />}
+                  title={t('stats.noOutfitsTitle')}
+                  message={t('stats.noOutfitsMessage')}
+                  testID="stats-empty-outfits"
+                />
+              ) : (
+                <Card style={styles.card}>
+                  {stats.mostWornOutfits.map((o) => (
+                    <View key={o.id} style={styles.outfitRow}>
+                      {o.favorite && <HeartIcon size={16} color={theme.colors.accent} />}
+                      <View style={styles.outfitRowText}>
+                        <StatRow
+                          theme={theme}
+                          name={o.name}
+                          meta={`${t('stats.favorite')} · ${lastWornLabel(o.lastWornAt, now)}`}
+                          value={t('common.wears', { count: o.wearCount })}
+                        />
+                      </View>
+                    </View>
+                  ))}
+                </Card>
+              )}
+            </View>
           </View>
         )}
       </ScrollView>
@@ -196,27 +284,101 @@ const makeStyles = (theme: Theme) =>
     },
     body: {
       padding: theme.spacing[4],
-      gap: theme.spacing[3],
-      marginTop: theme.spacing[3],
+      paddingBottom: theme.spacing[6],
+    },
+    sections: {
+      gap: theme.spacing[5],
+    },
+    group: {
+      gap: theme.spacing[2],
     },
     groupTitle: {
       ...theme.typography.h3,
       color: theme.colors.onBg,
-      marginTop: theme.spacing[2],
     },
-    sectionHint: {
+    hint: {
       ...theme.typography.caption,
-      color: theme.colors.onBgFaint,
+      color: theme.colors.onBgMuted,
+    },
+    overviewCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: theme.spacing[4],
+      paddingHorizontal: theme.spacing[2],
+    },
+    overviewItem: {
+      flex: 1,
+      alignItems: 'center',
+      gap: 2,
+    },
+    overviewValue: {
+      ...theme.typography.h1,
+      color: theme.colors.primary,
+      fontVariant: ['tabular-nums'],
+    },
+    overviewLabel: {
+      ...theme.typography.caption,
+      color: theme.colors.onBgMuted,
+    },
+    overviewDivider: {
+      width: StyleSheet.hairlineWidth,
+      alignSelf: 'stretch',
+      backgroundColor: theme.colors.outline,
     },
     card: {
-      gap: theme.spacing[2],
+      paddingVertical: theme.spacing[2],
+      paddingHorizontal: theme.spacing[4],
+      gap: theme.spacing[3],
     },
-    item: {
-      ...theme.typography.body,
-      color: theme.colors.onBg,
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing[3],
     },
-    itemStrong: {
+    rowText: {
+      flex: 1,
+      gap: 2,
+    },
+    rowName: {
       ...theme.typography.bodyStrong,
       color: theme.colors.onBg,
+      flexShrink: 1,
+    },
+    rowMeta: {
+      ...theme.typography.caption,
+      color: theme.colors.onBgMuted,
+    },
+    rowValue: {
+      ...theme.typography.label,
+      color: theme.colors.onBgMuted,
+      fontVariant: ['tabular-nums'],
+    },
+    categoryRow: {
+      gap: theme.spacing[2],
+    },
+    categoryHead: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: theme.spacing[2],
+    },
+    barTrack: {
+      height: 6,
+      borderRadius: theme.radius.pill,
+      backgroundColor: theme.colors.skeleton,
+      overflow: 'hidden',
+    },
+    barFill: {
+      height: '100%',
+      borderRadius: theme.radius.pill,
+      backgroundColor: theme.colors.primary,
+    },
+    outfitRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing[2],
+    },
+    outfitRowText: {
+      flex: 1,
     },
   });

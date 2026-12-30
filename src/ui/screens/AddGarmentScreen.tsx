@@ -20,7 +20,7 @@ import type { Theme } from '../theme/tokens';
 import { Button, Chip, Header, TextInput } from '../components';
 import { PlusIcon } from '../components/icons';
 import { pickImage, pickedImageToDataUri } from './pickImage';
-import { categoryOptions, colorOptions, warmthOptions } from './labels';
+import { categoryOptions, colorOptions, warmthOptions, colorSwatch } from './labels';
 import type { RootStackScreenProps } from '../../app/navigation/types';
 import { useI18n } from '../i18n/useI18n';
 
@@ -294,6 +294,7 @@ export function AddGarmentScreen({
             <Chip
               key={option.value}
               label={option.label}
+              swatch={colorSwatch(option.value, theme.mode)}
               variant={form.colors.includes(option.value) ? 'selected' : 'default'}
               onPress={() => {
                 toggleColor(option.value);

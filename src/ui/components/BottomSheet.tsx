@@ -50,14 +50,16 @@ export function BottomSheet({
           style={[
             styles.sheet,
             {
-              paddingBottom: Math.max(theme.spacing[6], insets.bottom),
+              paddingBottom: Math.max(theme.spacing[5], insets.bottom + theme.spacing[2]),
               transform: [{ translateY }],
             },
           ]}
           testID={testID}>
           <View style={styles.handle} aria-hidden={true} />
-          {title !== undefined && <Text style={styles.title}>{title}</Text>}
-          {children}
+          <View style={styles.content}>
+            {title !== undefined && <Text style={styles.title}>{title}</Text>}
+            {children}
+          </View>
         </Animated.View>
       </View>
     </Modal>
@@ -69,14 +71,17 @@ const makeStyles = (theme: Theme) =>
     overlay: {
       flex: 1,
       justifyContent: 'flex-end',
-      backgroundColor: 'rgba(0,0,0,0.45)',
+      backgroundColor: theme.colors.scrim,
     },
     sheet: {
       backgroundColor: theme.colors.surface,
       borderTopLeftRadius: theme.radius.lg,
       borderTopRightRadius: theme.radius.lg,
-      paddingBottom: theme.spacing[6],
+      paddingBottom: theme.spacing[5],
       maxHeight: '85%',
+      width: '100%',
+      maxWidth: 640,
+      alignSelf: 'center',
     },
     handle: {
       alignSelf: 'center',
@@ -87,10 +92,13 @@ const makeStyles = (theme: Theme) =>
       marginTop: theme.spacing[2],
       marginBottom: theme.spacing[2],
     },
+    content: {
+      paddingHorizontal: theme.spacing[4],
+      paddingTop: theme.spacing[1],
+      gap: theme.spacing[3],
+    },
     title: {
       ...theme.typography.h3,
       color: theme.colors.onBg,
-      paddingHorizontal: theme.spacing[4],
-      marginBottom: theme.spacing[3],
     },
   });

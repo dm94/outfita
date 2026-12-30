@@ -27,8 +27,7 @@ export function AiConsent({
       onClose={onCancel}>
       <ScrollView
         contentContainerStyle={{
-          paddingHorizontal: theme.spacing[4],
-          paddingBottom: theme.spacing[3],
+          paddingBottom: theme.spacing[1],
         }}>
         <Text style={{ ...theme.typography.body, color: theme.colors.onBg }}>
           {photo ? t('aiConsent.photoBody') : t('aiConsent.outfitBody')}

@@ -30,7 +30,7 @@ function formatCoordinate(value: number): string {
 export function SettingsScreen({
   navigation,
 }: RootStackScreenProps<'Settings'>): React.JSX.Element {
-  const { theme } = useTheme();
+  const { theme, preferences, setThemeMode } = useTheme();
   const { t, language, setLanguage, locale } = useI18n();
   const styles = makeStyles(theme);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_APP_SETTINGS);
@@ -261,12 +261,25 @@ export function SettingsScreen({
           ))}
         </View>
 
-        <Button
-          label={t('settings.privacy')}
-          variant="secondary"
-          testID="settings-privacy"
-          onPress={() => navigation.navigate('Privacy')}
-        />
+        <Text style={styles.groupTitle}>{t('settings.section.appearance')}</Text>
+        <Text style={styles.groupHint}>{t('settings.appearanceHint')}</Text>
+        <View style={styles.chipRow}>
+          {(['system', 'light', 'dark'] as const).map((mode) => (
+            <Chip
+              key={mode}
+              label={t(
+                mode === 'system'
+                  ? 'settings.appearance.system'
+                  : mode === 'light'
+                  ? 'settings.appearance.light'
+                  : 'settings.appearance.dark',
+              )}
+              variant={preferences.themeMode === mode ? 'selected' : 'default'}
+              onPress={() => setThemeMode(mode)}
+              testID={`settings-theme-${mode}`}
+            />
+          ))}
+        </View>
         <Text style={styles.groupTitle}>{t('settings.section.temperature')}</Text>
         <Card style={styles.rowCard}>
           <Text style={styles.label}>{t('settings.coldBelow')}</Text>
@@ -457,6 +470,12 @@ export function SettingsScreen({
           />
         ))}
 
+        <Button
+          label={t('settings.privacy')}
+          variant="secondary"
+          testID="settings-privacy"
+          onPress={() => navigation.navigate('Privacy')}
+        />
         <View style={styles.footer}>
           <Button
             label={saving ? t('common.saving') : t('settings.save')}
@@ -537,8 +556,8 @@ const makeStyles = (theme: Theme) =>
     },
     body: {
       padding: theme.spacing[4],
+      paddingBottom: theme.spacing[6],
       gap: theme.spacing[3],
-      marginTop: theme.spacing[3],
     },
     intro: {
       ...theme.typography.body,
@@ -547,11 +566,11 @@ const makeStyles = (theme: Theme) =>
     groupTitle: {
       ...theme.typography.h3,
       color: theme.colors.onBg,
-      marginTop: theme.spacing[2],
+      marginTop: theme.spacing[4],
     },
     groupHint: {
       ...theme.typography.caption,
-      color: theme.colors.onBgFaint,
+      color: theme.colors.onBgMuted,
     },
     rowCard: {
       gap: theme.spacing[2],

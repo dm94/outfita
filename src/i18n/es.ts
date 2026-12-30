@@ -36,6 +36,11 @@ export const es: Record<TranslationKey, string> = {
 
   'settings.section.language': 'Idioma',
   'settings.languageHint': 'Cambia el idioma de la aplicación al instante.',
+  'settings.section.appearance': 'Apariencia',
+  'settings.appearanceHint': 'Elige el tema de la aplicación o sigue el del dispositivo.',
+  'settings.appearance.system': 'Sistema',
+  'settings.appearance.light': 'Claro',
+  'settings.appearance.dark': 'Oscuro',
   'settings.intro':
     'Configura tus preferencias de temperatura, añade una ubicación para el tiempo y configura el reconocimiento de fotos.',
   'settings.privacy': 'Política de privacidad',
@@ -230,6 +235,9 @@ export const es: Record<TranslationKey, string> = {
   'stats.error': 'No se pudieron cargar los datos del armario.',
   'stats.loading': 'Calculando estadísticas…',
   'stats.overview': 'Resumen',
+  'stats.itemsLabel': 'Prendas',
+  'stats.outfitsLabel': 'Conjuntos',
+  'stats.favoritesLabel': 'Favoritos',
   'stats.totalsA11y': 'Total de prendas: {items}. Total de conjuntos: {outfits}.',
   'stats.byCategory': 'Prendas por categoría',
   'stats.noItems': 'Aún no hay prendas.',

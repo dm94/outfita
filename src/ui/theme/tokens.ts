@@ -24,6 +24,7 @@ export interface ColorTokens {
   readonly onAccentSoft: string;
   readonly outline: string;
   readonly skeleton: string;
+  readonly scrim: string;
 }
 
 export const LIGHT_COLORS: ColorTokens = {
@@ -46,6 +47,7 @@ export const LIGHT_COLORS: ColorTokens = {
   onAccentSoft: '#7C3E00',
   outline: '#D5D9D5',
   skeleton: '#E5E7E3',
+  scrim: 'rgba(0, 0, 0, 0.45)',
 } as const;
 
 export const DARK_COLORS: ColorTokens = {
@@ -68,6 +70,7 @@ export const DARK_COLORS: ColorTokens = {
   onAccentSoft: '#FFD9A0',
   outline: '#3A3E3A',
   skeleton: '#262926',
+  scrim: 'rgba(0, 0, 0, 0.6)',
 } as const;
 
 export interface TypographyTokens {

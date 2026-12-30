@@ -23,10 +23,12 @@ Captured on an Android emulator with a sample wardrobe. Select any screenshot to
 
 |                                                   Today's outfits                                                   |                                                    Garment details                                                    |                                                Outfit editor                                                 |
 | :-----------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------: |
-| [![Today's suggestions with a planned outfit and a favorite](docs/screenshots/home.png)](docs/screenshots/home.png) | [![Blue T-shirt with category, color and warmth options](docs/screenshots/garment.png)](docs/screenshots/garment.png) | [![Weekend walk outfit with three selected items](docs/screenshots/outfit.png)](docs/screenshots/outfit.png) |
+| [![Today's suggestions with a planned outfit and a favorite](docs/screenshots/home.png)](docs/screenshots/home.png) | [![Blue T-shirt with category and color options](docs/screenshots/garment.png)](docs/screenshots/garment.png) | [![Paseo outfit with three selected items](docs/screenshots/outfit.png)](docs/screenshots/outfit.png) |
 
 <details>
-<summary>Weekly planning, wear statistics and settings</summary>
+<summary>Wardrobe, weekly planning, wear statistics and settings</summary>
+
+<a href="docs/screenshots/wardrobe.png"><img src="docs/screenshots/wardrobe.png" alt="Three garments in a two-column wardrobe grid" width="280"></a>
 
 |                                              Weekly calendar                                              |                                             Wear statistics                                             |                                                 Settings                                                  |
 | :-------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------: |
