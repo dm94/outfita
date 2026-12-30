@@ -34,6 +34,9 @@ jobs:
       - name: Check public privacy page matches the app
         run: node scripts/build-privacy.js --check
 
+      - name: Check website and distribution links
+        run: python3 scripts/check-distribution.py
+
       - name: TypeScript check
         run: npx tsc --noEmit -p tsconfig.app.json
 

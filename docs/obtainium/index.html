@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get Outfita with Obtainium</title>
+  <meta name="description" content="Install Outfita and follow signed Android updates directly from GitHub with Obtainium.">
+  <link rel="icon" href="../play/icon.svg">
+  <link rel="stylesheet" href="../site.css">
+  <style>
+    main.wrap {display:grid;grid-template-columns: minmax(0, 1fr) minmax(15rem, 29%);gap:clamp(2rem,6vw,6rem);padding-block:clamp(2rem,6vw,5rem);align-items:center}
+    main p {max-width:60ch;margin:1.3rem 0}
+    aside {background:white;padding:1.2rem;border-radius:1.4rem;text-align:center}
+    aside img {margin:auto}
+    aside p {margin:.3rem auto .7rem;font-size:.95rem;max-width:24ch}
+    details {margin-top:2rem;padding-block:1rem;border-block:1px solid var(--rule)}
+    details a {overflow-wrap:anywhere}
+    @media(max-width:48rem){main.wrap {grid-template-columns:1fr}aside{max-width:18rem;margin:auto}}
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="../"><img src="../play/icon.svg" width="40" height="40" alt="">Outfita</a>
+    <nav aria-label="Main"><a href="../">Overview</a><a href="../privacy/">Privacy</a></nav>
+  </header>
+  <main class="wrap">
+    <section>
+      <h1>Keep Outfita up to date.</h1>
+      <p>Obtainium checks GitHub for new Android releases. On your phone, <a href="https://obtainium.imranr.dev/">install Obtainium</a> first. Then open the link below and confirm that the source is <strong>dm94/outfita</strong>.</p>
+      <div class="actions">
+        <a class="button" href="obtainium://app/%7B%22id%22%3A%22com.outfita%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fdm94%2Foutfita%22%2C%22author%22%3A%22dm94%22%2C%22name%22%3A%22Outfita%22%7D">Add to Obtainium</a>
+        <a href="https://github.com/dm94/outfita/releases/latest/download/app-release.apk">Download APK directly</a>
+      </div>
+      <p>If Outfita is already installed, you can follow updates without removing it. For versions 1.7 and earlier, export your wardrobe before changing installations.</p>
+      <details open>
+        <summary>Prefer to add it manually?</summary>
+        <p>Choose <strong>Add</strong> in Obtainium. Paste this GitHub address in the source field, then confirm the app and choose Install if needed.</p>
+        <a href="https://github.com/dm94/outfita">https://github.com/dm94/outfita</a>
+      </details>
+    </section>
+    <aside><img src="qr.png" width="300" height="300" alt="QR code for this Outfita installation guide"><p>Scan with your phone’s camera to open this guide on Android.</p></aside>
+  </main>
+  <footer class="wrap"><a href="mailto:support@deeme.dev">support@deeme.dev</a><a href="../privacy/">Privacy policy</a></footer>
+</body>
+</html>

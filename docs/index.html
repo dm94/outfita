@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Outfita — A wardrobe planner for Android</title>
+    <meta name="description" content="Photograph your clothes, put outfits together and plan what to wear this week. Download Outfita for Android and start a wardrobe without an account.">
+    <meta name="theme-color" content="#fcf8f0">
+    <meta property="og:title" content="Outfita — A wardrobe planner for Android">
+    <meta property="og:description" content="Turn your favorite pieces into a week of outfits.">
+    <meta property="og:image" content="https://dm94.github.io/outfita/play/feature.png">
+    <meta property="og:image:alt" content="Outfita and three shirts on a rail">
+    <link rel="icon" href="play/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="site.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap">
+      <a class="brand" href="./"><img src="play/icon.svg" width="40" height="40" alt="">Outfita</a>
+      <nav aria-label="Main">
+        <a href="#tour">App tour</a>
+        <a href="#help">Help</a>
+        <a href="privacy/">Privacy</a>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="wrap hero" aria-labelledby="headline">
+        <div>
+          <p class="label">Wardrobe planner for Android</p>
+          <h1 id="headline">A week of outfits<br>from <em>your closet.</em></h1>
+          <p class="intro">Snap a photo of each piece, save the combinations you love and pick tomorrow’s outfit before you go to bed.</p>
+          <div class="actions">
+            <a class="button" href="https://github.com/dm94/outfita/releases/latest/download/app-release.apk">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+              </svg>
+              Download APK
+            </a>
+            <a href="obtainium/">Install with Obtainium <span aria-hidden="true">→</span></a>
+          </div>
+          <p class="note">Free for 64-bit Android 7.0 and up. No account needed.</p>
+        </div>
+        <div class="preview">
+          <img class="phone item" src="play/screenshots/garment.png" width="1080" height="1920" alt="The details of a blue T-shirt, including its category and color">
+          <img class="phone today" src="play/screenshots/home.png" width="1080" height="1920" alt="Outfita suggests two outfits for today based on the temperature">
+        </div>
+      </section>
+      <section id="tour" aria-labelledby="tour-title">
+        <div class="wrap">
+          <p class="label">Inside Outfita</p>
+          <h2 id="tour-title">From a favorite tee to a full week.</h2>
+          <div class="steps">
+            <article>
+              <h3>Pair your pieces</h3>
+              <p>Try that tee with jeans and sneakers. Save the outfit as a favorite so it’s easy to find next time.</p>
+              <a href="play/screenshots/outfit.png"><img src="play/screenshots/outfit.png" alt="View the full Weekend walk outfit editor" width="1080" height="1920" loading="lazy"></a>
+            </article>
+            <article>
+              <h3>Plan around the weather</h3>
+              <p>Assign outfits to days on the calendar. Add your city’s coordinates if you’d like to see the forecast.</p>
+              <a href="play/screenshots/calendar.png"><img src="play/screenshots/calendar.png" alt="View the full weekly calendar and wear history" width="1080" height="1920" loading="lazy"></a>
+            </article>
+            <article>
+              <h3>See what gets worn</h3>
+              <p>Log what you wore and spot forgotten pieces. Add a purchase price to see how much each wear costs.</p>
+              <a href="play/screenshots/stats.png"><img src="play/screenshots/stats.png" alt="View the full wear statistics screen" width="1080" height="1920" loading="lazy"></a>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="wrap help" id="help" aria-labelledby="help-title">
+        <div>
+          <p class="label">Help</p>
+          <h2 id="help-title">Getting started</h2>
+          <a href="mailto:support@deeme.dev">support@deeme.dev</a>
+        </div>
+        <div>
+          <details open>
+            <summary>How do I install and update Outfita?</summary>
+            <p>On your Android device, download <a href="https://github.com/dm94/outfita/releases/latest">the latest release</a> from GitHub. Open <strong>app-release.apk</strong> and follow Android’s prompts. You can turn off permission to install apps from your browser once you’re done.</p>
+            <p>Install newer versions over your existing app or <a href="obtainium/">use Obtainium to follow releases</a>. If you have version 1.7 or earlier, export your wardrobe first. The signing key changed in 1.8, so you’ll need to uninstall the old app and restore your backup.</p>
+          </details>
+          <details>
+            <summary>Can I use it offline?</summary>
+            <p>Yes. Outfita stores your wardrobe on your device. You can add photos, plan outfits and log wears offline. Weather updates and optional AI requests need an internet connection.</p>
+          </details>
+          <details>
+            <summary>What happens to my photos?</summary>
+            <p>You choose which photos to add. If you set up an AI provider and approve photo analysis, Outfita sends the selected image to that provider. You can enter all details yourself instead. Read the <a href="privacy/">privacy policy</a> for more about optional services.</p>
+          </details>
+          <details>
+            <summary>How do I move my wardrobe to a new phone?</summary>
+            <p>In Settings, choose <strong>Export data</strong>. Transfer the JSON file privately, open Settings on the new phone and choose <strong>Import JSON file</strong>. Importing replaces the wardrobe on that phone. Back it up first if you want to keep it.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="./"><img src="play/icon.svg" width="32" height="32" alt="">Outfita</a>
+      <nav aria-label="Footer">
+        <a href="https://github.com/dm94/outfita">GitHub</a>
+        <a href="privacy/">Privacy policy</a>
+        <a href="mailto:support@deeme.dev">Support</a>
+      </nav>
+    </footer>
+  </body>
+</html>

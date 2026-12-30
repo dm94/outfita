@@ -7,6 +7,16 @@ A local-first wardrobe app for Android and the web. Plan outfits around the weat
 - Use local suggestions or configure an optional AI service for photo analysis and outfit ideas.
 - Export your wardrobe to JSON and restore it on another device.
 
+## Install on Android
+
+[Website](https://dm94.github.io/outfita/) · [Download the latest signed APK](https://github.com/dm94/outfita/releases/latest/download/app-release.apk) · [Add to Obtainium](https://dm94.github.io/outfita/obtainium/) · [Privacy policy](https://dm94.github.io/outfita/privacy/)
+
+Scan this code with your phone camera to open the Obtainium guide. You can also add `https://github.com/dm94/outfita` directly in Obtainium.
+
+<a href="https://dm94.github.io/outfita/obtainium/"><img src="docs/obtainium/qr.png" alt="Open the Obtainium installation guide" width="154"></a>
+
+If upgrading from version 1.7 or earlier, export your wardrobe first. See [signing and data safety](SECURITY.md).
+
 ## Screenshots
 
 Captured on an Android emulator with a sample wardrobe. Select any screenshot to view it at full resolution.
