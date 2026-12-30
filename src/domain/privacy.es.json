@@ -1,0 +1,38 @@
+{
+  "title": "Política de privacidad de Outfita",
+  "contact": "support@deeme.dev",
+  "sections": [
+    [
+      "Tu armario",
+      "Outfita lo mantiene dm94. Puedes usarla sin cuenta. Las fotos de prendas, nombres, precios, etiquetas, conjuntos, historial de uso, planes, copias y preferencias se guardan localmente en este dispositivo o en este perfil del navegador. Outfita no tiene una base de datos central de armarios, publicidad ni servicio de analítica."
+    ],
+    [
+      "Acceso a fotos",
+      "Eliges las fotos con el selector del sistema. Outfita guarda una copia para tu armario. Las fotos se quedan en local a menos que decidas exportarlas o aprobar una solicitud de IA. Revisa la imagen por si tiene caras o datos personales antes de compartirla."
+    ],
+    [
+      "Tiempo opcional",
+      "Si guardas coordenadas, Outfita las envía por HTTPS a Open-Meteo al pedir el tiempo o el pronóstico. El servicio recibe tu dirección IP y puede registrar las solicitudes. Puedes usar coordenadas de una ciudad o borrar ambos campos y guardar para detener las actualizaciones. Consulta open-meteo.com/en/terms para ver la política del proveedor."
+    ],
+    [
+      "IA opcional",
+      "Después de que confirmes, el reconocimiento de fotos envía la foto elegida a tu proveedor configurado. Las sugerencias de conjuntos envían los nombres de prendas elegibles, categorías, niveles de calidez y la temperatura actual. Las solicitudes incluyen el modelo y la clave de API que elijas. El proveedor recibe tu dirección IP y puede conservar entradas o salidas según su propia política. Revisa esa política antes de enviar datos. Cancela para continuar manualmente."
+    ],
+    [
+      "Claves de API",
+      "En Android, Outfita 1.9 protege las claves de API guardadas con Android Keystore e intenta cifrar las claves antiguas en el primer acceso. En la aplicación web, la clave se mantiene en memoria para la página actual. Quita la clave en Ajustes y guarda para desactivar la IA. Revoca la clave con tu proveedor si puede haberse expuesto."
+    ],
+    [
+      "Conservación y borrado",
+      "Los registros locales permanecen hasta que los quites o borres el almacenamiento. Las prendas eliminadas pueden seguir en las copias de recuperación. Ajustes → Borrar datos locales elimina el armario, las copias y las preferencias de esta instalación. No borra las fotos originales, las copias de seguridad exportadas, las copias de otros dispositivos ni los datos que conserven servicios externos. Contacta con esos proveedores para pedir su borrado."
+    ],
+    [
+      "Copias de seguridad",
+      "Las exportaciones JSON no están cifradas y pueden incluir fotos. Guárdalas en privado y bórralas por separado. Outfita no incluye tu clave de API en las exportaciones del armario."
+    ],
+    [
+      "Contacto",
+      "Para solicitudes de soporte o privacidad, escribe a la dirección de abajo. Tu dirección de correo y tu mensaje se usarán para responder a tu solicitud. No envíes fotos, contraseñas, claves de API ni copias de seguridad del armario."
+    ]
+  ]
+}

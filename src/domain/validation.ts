@@ -10,47 +10,48 @@ import {
   type ValidationResult,
 } from './types';
 import { newId, UUID_V4_REGEX } from './ids';
+import { t } from '../i18n';
 
 export function validateGarment(g: Garment): ValidationResult {
   const issues: { field: string; message: string }[] = [];
 
   if (typeof g.id !== 'string' || !UUID_V4_REGEX.test(g.id)) {
-    issues.push({ field: 'id', message: 'A valid UUID v4 is required' });
+    issues.push({ field: 'id', message: t('validation.uuid') });
   }
   if (typeof g.name !== 'string' || g.name.trim().length === 0) {
-    issues.push({ field: 'name', message: 'Enter a name' });
+    issues.push({ field: 'name', message: t('validation.name') });
   }
   if (typeof g.imageUri !== 'string' || g.imageUri.length === 0) {
-    issues.push({ field: 'imageUri', message: 'Choose a photo' });
+    issues.push({ field: 'imageUri', message: t('validation.photo') });
   }
   if (!(GARMENT_CATEGORIES as readonly string[]).includes(g.category)) {
-    issues.push({ field: 'category', message: 'Unknown category' });
+    issues.push({ field: 'category', message: t('validation.categoryUnknown') });
   }
   if (!Array.isArray(g.tags)) {
-    issues.push({ field: 'tags', message: 'Tags must be an array' });
+    issues.push({ field: 'tags', message: t('validation.tagsArray') });
   } else {
-    g.tags.forEach((t) => {
-      if (typeof t !== 'string' || t.trim().length === 0) {
-        issues.push({ field: 'tags', message: 'Tags cannot be empty' });
+    g.tags.forEach((tag) => {
+      if (typeof tag !== 'string' || tag.trim().length === 0) {
+        issues.push({ field: 'tags', message: t('validation.tagsEmpty') });
       }
     });
   }
   if (!Array.isArray(g.colors) || g.colors.length === 0) {
-    issues.push({ field: 'colors', message: 'Choose at least one color' });
+    issues.push({ field: 'colors', message: t('validation.colors') });
   } else if (g.colors.some((c) => !(GARMENT_COLORS as readonly string[]).includes(c))) {
-    issues.push({ field: 'colors', message: 'Unknown color' });
+    issues.push({ field: 'colors', message: t('validation.colorUnknown') });
   }
   if (!(GARMENT_WARMTH as readonly number[]).includes(g.warmth)) {
-    issues.push({ field: 'warmth', message: 'Warmth must be between 0 and 3' });
+    issues.push({ field: 'warmth', message: t('validation.warmth') });
   }
   if (!Number.isInteger(g.wearCount) || g.wearCount < 0) {
-    issues.push({ field: 'wearCount', message: 'Wear count must be nonnegative' });
+    issues.push({ field: 'wearCount', message: t('validation.wearCount') });
   }
   if (g.lastWornAt !== null && !Number.isFinite(g.lastWornAt)) {
-    issues.push({ field: 'lastWornAt', message: 'Invalid last worn date' });
+    issues.push({ field: 'lastWornAt', message: t('validation.lastWorn') });
   }
   if (!Number.isFinite(g.createdAt) || !Number.isFinite(g.updatedAt)) {
-    issues.push({ field: 'timestamps', message: 'Timestamps are required' });
+    issues.push({ field: 'timestamps', message: t('validation.timestamps') });
   }
 
   return { valid: issues.length === 0, issues };
@@ -60,23 +61,23 @@ export function validateGarmentDraft(d: GarmentDraft): ValidationResult {
   const issues: { field: string; message: string }[] = [];
 
   if (typeof d.name !== 'string' || d.name.trim().length === 0) {
-    issues.push({ field: 'name', message: 'Enter a name' });
+    issues.push({ field: 'name', message: t('validation.name') });
   }
   if (typeof d.imageUri !== 'string' || d.imageUri.length === 0) {
-    issues.push({ field: 'imageUri', message: 'Choose a photo' });
+    issues.push({ field: 'imageUri', message: t('validation.photo') });
   }
   if (!(GARMENT_CATEGORIES as readonly string[]).includes(d.category)) {
-    issues.push({ field: 'category', message: 'Choose a category' });
+    issues.push({ field: 'category', message: t('validation.category') });
   }
   if (
     d.colors !== undefined &&
     (d.colors.length === 0 ||
       d.colors.some((c) => !(GARMENT_COLORS as readonly string[]).includes(c)))
   ) {
-    issues.push({ field: 'colors', message: 'Invalid colors' });
+    issues.push({ field: 'colors', message: t('validation.colorsInvalid') });
   }
   if (d.warmth !== undefined && !(GARMENT_WARMTH as readonly number[]).includes(d.warmth)) {
-    issues.push({ field: 'warmth', message: 'Warmth must be between 0 and 3' });
+    issues.push({ field: 'warmth', message: t('validation.warmth') });
   }
 
   return { valid: issues.length === 0, issues };
@@ -115,27 +116,30 @@ export function validateOutfit(
   const issues: { field: string; message: string }[] = [];
 
   if (typeof o.id !== 'string' || !UUID_V4_REGEX.test(o.id)) {
-    issues.push({ field: 'id', message: 'A valid UUID v4 is required' });
+    issues.push({ field: 'id', message: t('validation.uuid') });
   }
   if (typeof o.name !== 'string' || o.name.trim().length === 0) {
-    issues.push({ field: 'name', message: 'Enter a name' });
+    issues.push({ field: 'name', message: t('validation.name') });
   }
   if (!Array.isArray(o.garmentIds) || o.garmentIds.length === 0) {
-    issues.push({ field: 'garmentIds', message: 'Select at least one item' });
+    issues.push({ field: 'garmentIds', message: t('validation.selectItem') });
   } else if (new Set(o.garmentIds).size !== o.garmentIds.length) {
-    issues.push({ field: 'garmentIds', message: 'Duplicate IDs' });
+    issues.push({ field: 'garmentIds', message: t('validation.duplicateIds') });
   } else {
     const known = new Set(knownGarmentIds);
     const missing = o.garmentIds.filter((i) => !known.has(i));
     if (missing.length > 0) {
-      issues.push({ field: 'garmentIds', message: `Missing items: ${missing.join(', ')}` });
+      issues.push({
+        field: 'garmentIds',
+        message: t('validation.missingItems', { items: missing.join(', ') }),
+      });
     }
   }
   if (typeof o.favorite !== 'boolean') {
-    issues.push({ field: 'favorite', message: 'Favorite must be a boolean' });
+    issues.push({ field: 'favorite', message: t('validation.favoriteBoolean') });
   }
   if (!Number.isInteger(o.wearCount) || o.wearCount < 0) {
-    issues.push({ field: 'wearCount', message: 'Wear count must be nonnegative' });
+    issues.push({ field: 'wearCount', message: t('validation.wearCount') });
   }
 
   return { valid: issues.length === 0, issues };
@@ -155,33 +159,33 @@ export function validateSettings(s: AppSettings): ValidationResult {
 
   const ok = (v: number) => Number.isFinite(v) && v > -40 && v < 45;
   if (!ok(s.coldMaxC)) {
-    issues.push({ field: 'coldMaxC', message: 'Cold threshold must be between -40 and 45 °C' });
+    issues.push({ field: 'coldMaxC', message: t('validation.coldRange') });
   }
   if (!ok(s.hotMinC)) {
-    issues.push({ field: 'hotMinC', message: 'Heat threshold must be between -40 and 45 °C' });
+    issues.push({ field: 'hotMinC', message: t('validation.hotRange') });
   }
   if (ok(s.coldMaxC) && ok(s.hotMinC) && s.coldMaxC >= s.hotMinC) {
-    issues.push({ field: 'thresholds', message: 'Cold threshold must be below heat threshold' });
+    issues.push({ field: 'thresholds', message: t('validation.thresholds') });
   }
 
   const lat = (s as Partial<AppSettings>).latitude;
   if (lat !== undefined && lat !== null && !(Number.isFinite(lat) && lat >= -90 && lat <= 90)) {
-    issues.push({ field: 'latitude', message: 'Latitude must be between -90 and 90' });
+    issues.push({ field: 'latitude', message: t('validation.latitudeRange') });
   }
   const lon = (s as Partial<AppSettings>).longitude;
   if (lon !== undefined && lon !== null && !(Number.isFinite(lon) && lon >= -180 && lon <= 180)) {
-    issues.push({ field: 'longitude', message: 'Longitude must be between -180 and 180' });
+    issues.push({ field: 'longitude', message: t('validation.longitudeRange') });
   }
   if ((lat == null) !== (lon == null))
     issues.push({
       field: 'latitude',
-      message: 'Enter both coordinates or leave both blank.',
+      message: t('validation.bothCoords'),
     });
   const unused = (s as Partial<AppSettings>).unusedDaysThreshold;
   if (unused !== undefined && (!Number.isInteger(unused) || unused < 1 || unused > 365)) {
     issues.push({
       field: 'unusedDaysThreshold',
-      message: 'Enter a whole number between 1 and 365',
+      message: t('validation.unusedDays'),
     });
   }
 

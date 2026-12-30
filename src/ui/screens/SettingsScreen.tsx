@@ -7,11 +7,13 @@ import { repositories } from '../../data/repositories/repositoryFactory';
 import { DEFAULT_APP_SETTINGS, validateSettings, type AppSettings } from '../../domain';
 import { useTheme } from '../theme/useTheme';
 import type { Theme } from '../theme/tokens';
-import { BottomSheet, Button, Card, Header, Stepper, TextInput, Toast } from '../components';
+import { BottomSheet, Button, Card, Chip, Header, Stepper, TextInput, Toast } from '../components';
 import { exportBackup, canPickBackup, pickBackup } from './exportBackup';
 import { type Backup, parseBackup, type BackupGuards } from '../../domain/backup';
 import { isGarmentArray, isOutfitArray } from '../../data/storage/serializer';
 import type { RootStackScreenProps } from '../../app/navigation/types';
+import { LANGUAGES } from '../../i18n';
+import { useI18n } from '../i18n/useI18n';
 
 const BACKUP_GUARDS: BackupGuards = { isGarmentArray, isOutfitArray };
 
@@ -24,6 +26,7 @@ export function SettingsScreen({
   navigation,
 }: RootStackScreenProps<'Settings'>): React.JSX.Element {
   const { theme } = useTheme();
+  const { t, language, setLanguage, locale } = useI18n();
   const styles = makeStyles(theme);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_APP_SETTINGS);
   const [loaded, setLoaded] = useState(false);
@@ -93,9 +96,7 @@ export function SettingsScreen({
   };
   const validation = validateSettings(draft);
   const secureProvider = isTrustedTransport(visionBaseUrl);
-  const issue = !secureProvider
-    ? 'Use an HTTPS provider URL without credentials or query parameters.'
-    : validation.issues[0]?.message;
+  const issue = !secureProvider ? t('validation.secureProvider') : validation.issues[0]?.message;
   const canSave = loaded && secureProvider && validation.valid && !saving;
   const dirty =
     loaded &&
@@ -117,7 +118,7 @@ export function SettingsScreen({
       await eraseLocalRows(AsyncStorage);
       navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
     } catch {
-      setToast('Could not delete all local data. Try again.');
+      setToast(t('settings.error.deleteAll'));
     } finally {
       setSaving(false);
     }
@@ -130,10 +131,10 @@ export function SettingsScreen({
       setSettings(draft);
       setApiKeyInput('');
       setRemoveKey(false);
-      setToast('Settings saved');
+      setToast(t('settings.saved'));
       setTimeout(() => setToast(null), 2200);
     } catch {
-      setToast('Could not save settings.');
+      setToast(t('settings.error.save'));
     } finally {
       setSaving(false);
     }
@@ -145,7 +146,7 @@ export function SettingsScreen({
       const json = JSON.stringify(await repositories.backups.exportBackup());
       await exportBackup(json, `outfita-backup-${Date.now()}.json`);
     } catch (err) {
-      setToast(`Export failed: ${(err as Error).message}`);
+      setToast(t('settings.error.export', { message: (err as Error).message }));
     } finally {
       setBackingUp(false);
     }
@@ -154,7 +155,7 @@ export function SettingsScreen({
   const onImport = (json: string): void => {
     const parsed = parseBackup(json, BACKUP_GUARDS);
     if (!parsed.ok) {
-      setToast(`Could not import: ${parsed.error}`);
+      setToast(t('settings.error.import', { error: parsed.error }));
       return;
     }
     setPending(parsed.backup);
@@ -166,7 +167,7 @@ export function SettingsScreen({
       const json = await pickBackup();
       if (json !== null) onImport(json);
     } catch (error) {
-      setToast('Could not open backup: ' + (error as Error).message);
+      setToast(t('settings.error.openBackup', { message: (error as Error).message }));
     } finally {
       setImporting(false);
     }
@@ -176,7 +177,7 @@ export function SettingsScreen({
     try {
       await repositories.backups.recover(timestamp);
       setVersions(await repositories.backups.versions());
-      setToast('Version restored');
+      setToast(t('settings.versionRestored'));
     } catch (error) {
       setToast((error as Error).message);
     } finally {
@@ -190,15 +191,14 @@ export function SettingsScreen({
       const plan = await repositories.backups.restore(backup);
       setVersions(await repositories.backups.versions());
       setImportText('');
-      const gCount = plan.garments.length;
-      const oCount = plan.outfits.length;
       setToast(
-        `Imported: ${gCount} item${gCount === 1 ? '' : 's'}, ${oCount} outfit${
-          oCount === 1 ? '' : 's'
-        }`,
+        t('settings.imported', {
+          garments: t('common.items', { count: plan.garments.length }),
+          outfits: t('common.outfits', { count: plan.outfits.length }),
+        }),
       );
     } catch (err) {
-      setToast(`Import failed: ${(err as Error).message}`);
+      setToast(t('settings.error.importFailed', { message: (err as Error).message }));
     } finally {
       setImporting(false);
     }
@@ -207,27 +207,38 @@ export function SettingsScreen({
   return (
     <View style={styles.root}>
       <Header
-        title="Settings"
+        title={t('common.settings')}
         showBack={true}
         onBack={() => {
           navigation.goBack();
         }}
       />
       <ScrollView contentContainerStyle={styles.body}>
-        <Text style={styles.intro}>
-          Set your temperature preferences, add a location for weather updates, and configure photo
-          recognition.
-        </Text>
+        <Text style={styles.intro}>{t('settings.intro')}</Text>
+
+        <Text style={styles.groupTitle}>{t('settings.section.language')}</Text>
+        <Text style={styles.groupHint}>{t('settings.languageHint')}</Text>
+        <View style={styles.chipRow}>
+          {LANGUAGES.map((lang) => (
+            <Chip
+              key={lang}
+              label={t(lang === 'es' ? 'language.es' : 'language.en')}
+              variant={language === lang ? 'selected' : 'default'}
+              onPress={() => setLanguage(lang)}
+              testID={`settings-language-${lang}`}
+            />
+          ))}
+        </View>
 
         <Button
-          label="Privacy policy"
+          label={t('settings.privacy')}
           variant="secondary"
           testID="settings-privacy"
           onPress={() => navigation.navigate('Privacy')}
         />
-        <Text style={styles.groupTitle}>Temperature</Text>
+        <Text style={styles.groupTitle}>{t('settings.section.temperature')}</Text>
         <Card style={styles.rowCard}>
-          <Text style={styles.label}>Cold below (°C)</Text>
+          <Text style={styles.label}>{t('settings.coldBelow')}</Text>
           <Stepper
             value={coldMaxC}
             onChange={setColdMaxC}
@@ -235,11 +246,11 @@ export function SettingsScreen({
             max={44}
             step={1}
             unit="°C"
-            label="Cold threshold"
+            label={t('settings.coldThreshold')}
           />
         </Card>
         <Card style={styles.rowCard}>
-          <Text style={styles.label}>Hot above (°C)</Text>
+          <Text style={styles.label}>{t('settings.hotAbove')}</Text>
           <Stepper
             value={hotMinC}
             onChange={setHotMinC}
@@ -247,32 +258,29 @@ export function SettingsScreen({
             max={45}
             step={1}
             unit="°C"
-            label="Heat threshold"
+            label={t('settings.heatThreshold')}
           />
         </Card>
         <Card style={styles.rowCard}>
-          <Text style={styles.label}>Flag items unworn for (days)</Text>
+          <Text style={styles.label}>{t('settings.unusedDays')}</Text>
           <Stepper
             value={unusedDaysThreshold}
             onChange={setUnusedDaysThreshold}
             min={1}
             max={365}
             step={5}
-            unit="days"
-            label="Unworn item threshold"
+            unit={t('settings.daysUnit')}
+            label={t('settings.unusedThreshold')}
             testID="settings-unused-days"
           />
         </Card>
 
-        <Text style={styles.groupTitle}>Statistics</Text>
-        <Text style={styles.groupHint}>
-          See what you wear most and least, what you have not worn lately, and your favorite
-          outfits.
-        </Text>
+        <Text style={styles.groupTitle}>{t('settings.section.statistics')}</Text>
+        <Text style={styles.groupHint}>{t('settings.statisticsHint')}</Text>
         <Card style={styles.rowCard}>
           <Button
             variant="secondary"
-            label="View wear statistics"
+            label={t('settings.viewStats')}
             onPress={() => {
               navigation.navigate('Stats');
             }}
@@ -280,43 +288,37 @@ export function SettingsScreen({
           />
         </Card>
 
-        <Text style={styles.groupTitle}>Weather</Text>
-        <Text style={styles.groupHint}>
-          Saving coordinates sends them to Open-Meteo for current weather and forecasts when you
-          open the wardrobe or calendar. Use a nearby city for more privacy. Clear both fields and
-          save to stop updates and use the default temperature.
-        </Text>
+        <Text style={styles.groupTitle}>{t('settings.section.weather')}</Text>
+        <Text style={styles.groupHint}>{t('settings.weatherHint')}</Text>
         <Card style={styles.rowCard}>
           <TextInput
-            label="Latitude (−90 to 90)"
+            label={t('settings.latitude')}
             value={latText}
             onChangeText={setLatText}
             placeholder="41.39"
-            error={Number.isNaN(latitude) ? 'Invalid latitude' : undefined}
+            error={Number.isNaN(latitude) ? t('settings.invalidLatitude') : undefined}
             testID="settings-latitude"
           />
         </Card>
         <Card style={styles.rowCard}>
           <TextInput
-            label="Longitude (−180 to 180)"
+            label={t('settings.longitude')}
             value={lonText}
             onChangeText={setLonText}
             placeholder="2.17"
-            error={Number.isNaN(longitude) ? 'Invalid longitude' : undefined}
+            error={Number.isNaN(longitude) ? t('settings.invalidLongitude') : undefined}
             testID="settings-longitude"
           />
         </Card>
 
-        <Text style={styles.groupTitle}>AI photo recognition</Text>
+        <Text style={styles.groupTitle}>{t('settings.section.ai')}</Text>
         <Text style={styles.groupHint}>
-          Use a trusted HTTPS provider. Confirm each photo or outfit request before sending.{' '}
-          {Platform.OS === 'android'
-            ? 'Your API key is encrypted using Android Keystore.'
-            : 'Your API key is kept in memory until you reload or close this page.'}
+          {t('settings.aiHint')}{' '}
+          {Platform.OS === 'android' ? t('settings.aiKeyAndroid') : t('settings.aiKeyWeb')}
         </Text>
         <Card style={styles.rowCard}>
           <TextInput
-            label="Base URL (without /chat/completions)"
+            label={t('settings.baseUrl')}
             value={visionBaseUrl}
             onChangeText={setVisionBaseUrl}
             placeholder="https://api.openai.com/v1"
@@ -325,7 +327,7 @@ export function SettingsScreen({
         </Card>
         <Card style={styles.rowCard}>
           <TextInput
-            label="Vision model"
+            label={t('settings.visionModel')}
             value={visionModel}
             onChangeText={setVisionModel}
             placeholder="gpt-4o-mini"
@@ -334,7 +336,7 @@ export function SettingsScreen({
         </Card>
         <Card style={styles.rowCard}>
           <TextInput
-            label="API key"
+            label={t('settings.apiKey')}
             value={apiKeyInput}
             onChangeText={(text) => {
               setRemoveKey(false);
@@ -342,7 +344,7 @@ export function SettingsScreen({
             }}
             placeholder={
               !clearingKey && settings.visionApiKey.length > 0
-                ? `Saved: ${maskApiKey(settings.visionApiKey)}`
+                ? t('settings.savedKey', { masked: maskApiKey(settings.visionApiKey) })
                 : 'sk-…'
             }
             secure={true}
@@ -351,29 +353,22 @@ export function SettingsScreen({
           {!!settings.visionApiKey && (
             <Button
               variant="ghost"
-              label={removeKey ? 'Keep saved key' : 'Remove saved key'}
+              label={removeKey ? t('settings.keepKey') : t('settings.removeKey')}
               onPress={() => {
                 setApiKeyInput('');
                 setRemoveKey(!removeKey);
               }}
             />
           )}
-          {clearingKey && (
-            <Text style={styles.groupHint}>
-              Saving will remove the old key. Enter a new one to use AI with this URL.
-            </Text>
-          )}
+          {clearingKey && <Text style={styles.groupHint}>{t('settings.clearingKeyHint')}</Text>}
         </Card>
 
         {issue !== undefined && <Text style={styles.error}>{issue}</Text>}
 
-        <Text style={styles.groupTitle}>Data</Text>
-        <Text style={styles.groupHint}>
-          Export items and outfits to a JSON file. Importing a backup replaces your current
-          wardrobe.
-        </Text>
+        <Text style={styles.groupTitle}>{t('settings.section.data')}</Text>
+        <Text style={styles.groupHint}>{t('settings.dataHint')}</Text>
         <Button
-          label={backingUp ? 'Exporting…' : 'Export data'}
+          label={backingUp ? t('settings.exporting') : t('settings.export')}
           variant="secondary"
           onPress={() => {
             void onExport();
@@ -383,7 +378,7 @@ export function SettingsScreen({
         />
         {canPickBackup && (
           <Button
-            label="Import JSON file"
+            label={t('settings.importFile')}
             variant="secondary"
             disabled={backingUp || importing}
             onPress={() => {
@@ -393,30 +388,27 @@ export function SettingsScreen({
         )}
         <Card style={styles.rowCard}>
           <TextInput
-            label="Paste backup JSON"
+            label={t('settings.pasteJson')}
             value={importText}
             onChangeText={setImportText}
             placeholder='{"schema":"outfita.backup.v2", …}'
             testID="settings-import-input"
           />
           <Button
-            label={importing ? 'Importing…' : 'Import'}
+            label={importing ? t('settings.importing') : t('settings.import')}
             onPress={() => onImport(importText)}
             disabled={importing || importText.trim().length === 0}
             testID="settings-import"
           />
         </Card>
 
-        <Text style={styles.groupTitle}>Local versions</Text>
-        <Text style={styles.groupHint}>
-          Up to three snapshots are kept on this device. Outfita saves one before the first change
-          of the day and before deleting or replacing data. Export a backup before uninstalling.
-        </Text>
-        {!versions.length && <Text style={styles.groupHint}>No snapshots yet.</Text>}
+        <Text style={styles.groupTitle}>{t('settings.section.versions')}</Text>
+        <Text style={styles.groupHint}>{t('settings.versionsHint')}</Text>
+        {!versions.length && <Text style={styles.groupHint}>{t('settings.noSnapshots')}</Text>}
         {versions.map((timestamp) => (
           <Button
             key={timestamp}
-            label={'Restore ' + new Date(timestamp).toLocaleString('en-GB')}
+            label={t('settings.restore', { date: new Date(timestamp).toLocaleString(locale) })}
             variant="secondary"
             disabled={importing || backingUp}
             onPress={() => setPending(timestamp)}
@@ -425,7 +417,7 @@ export function SettingsScreen({
 
         <View style={styles.footer}>
           <Button
-            label={saving ? 'Saving…' : 'Save settings'}
+            label={saving ? t('common.saving') : t('settings.save')}
             onPress={() => {
               void onSave();
             }}
@@ -434,7 +426,7 @@ export function SettingsScreen({
           />
         </View>
         <Button
-          label="Delete local data"
+          label={t('settings.deleteLocal')}
           variant="destructive"
           testID="settings-delete"
           disabled={saving || importing || backingUp}
@@ -442,47 +434,48 @@ export function SettingsScreen({
         />
       </ScrollView>
       <BottomSheet
-        title="Delete all local data?"
+        title={t('settings.deleteTitle')}
         visible={confirmErase}
         onClose={() => setConfirmErase(false)}>
-        <Text style={styles.groupHint}>
-          This permanently deletes your wardrobe, photos stored in Outfita, outfits, history,
-          snapshots and settings on this device. Original photos, exported files and provider
-          records are unaffected. Export a backup first if you need it.
-        </Text>
+        <Text style={styles.groupHint}>{t('settings.deleteBody')}</Text>
         <Button
-          label="Delete permanently"
+          label={t('settings.deletePermanent')}
           variant="destructive"
           onPress={() => {
             void erase();
           }}
           testID="settings-confirm-delete"
         />
-        <Button label="Cancel" variant="secondary" onPress={() => setConfirmErase(false)} />
+        <Button
+          label={t('common.cancel')}
+          variant="secondary"
+          onPress={() => setConfirmErase(false)}
+        />
       </BottomSheet>
       <BottomSheet
-        title={typeof pending === 'number' ? 'Restore version' : 'Import backup'}
+        title={
+          typeof pending === 'number' ? t('settings.restoreVersion') : t('settings.importTitle')
+        }
         visible={pending !== null}
         onClose={() => setPending(null)}>
         <Text style={styles.groupHint}>
           {pending && typeof pending !== 'number'
-            ? 'This backup contains ' +
-              pending.garments.length +
-              ' items and ' +
-              pending.outfits.length +
-              ' outfits. '
+            ? t('settings.importSummary', {
+                garments: t('common.items', { count: pending.garments.length }),
+                outfits: t('common.outfits', { count: pending.outfits.length }),
+              }) + ' '
             : null}
-          This will replace your current items and outfits. Continue?
+          {t('settings.replaceConfirm')}
         </Text>
         <Button
-          label="Replace"
+          label={t('settings.replace')}
           onPress={() => {
             setPending(null);
             if (typeof pending === 'number') return recover(pending);
             if (pending) return applyImport(pending);
           }}
         />
-        <Button variant="secondary" label="Cancel" onPress={() => setPending(null)} />
+        <Button variant="secondary" label={t('common.cancel')} onPress={() => setPending(null)} />
       </BottomSheet>
       <Toast
         visible={toast !== null}
@@ -524,6 +517,11 @@ const makeStyles = (theme: Theme) =>
     label: {
       ...theme.typography.bodyStrong,
       color: theme.colors.onBg,
+    },
+    chipRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: theme.spacing[2],
     },
     error: {
       ...theme.typography.caption,

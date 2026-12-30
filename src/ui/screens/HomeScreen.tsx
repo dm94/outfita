@@ -26,8 +26,9 @@ import { useTheme } from '../theme/useTheme';
 import type { Theme } from '../theme/tokens';
 import { Button, Card, EmptyState, Header } from '../components';
 import { CloudIcon, HangerIcon, HeartIcon, SparklesIcon } from '../components/icons';
-import { CATEGORY_LABEL } from './labels';
+import { categoryLabel } from './labels';
 import type { RootStackScreenProps } from '../../app/navigation/types';
+import { useI18n } from '../i18n/useI18n';
 
 const FALLBACK_TEMPERATURE_C = 20;
 
@@ -35,6 +36,7 @@ const MAX_SUGGESTIONS = 3;
 
 export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.JSX.Element {
   const { theme } = useTheme();
+  const { t } = useI18n();
   const styles = makeStyles(theme);
   const [failure, setFailure] = useState('');
   const [wearing, setWearing] = useState(false);
@@ -82,9 +84,7 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
 
   useEffect(() => {
     const focusRefresh = (): void => {
-      refresh().catch(() =>
-        setFailure('Could not load your wardrobe. Check your backups in Settings.'),
-      );
+      refresh().catch(() => setFailure(t('home.error.load')));
     };
     const unsub = navigation.addListener('focus', focusRefresh);
     focusRefresh();
@@ -92,7 +92,7 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
       refreshId.current += 1;
       unsub();
     };
-  }, [refresh, navigation]);
+  }, [refresh, navigation, t]);
 
   useEffect(() => {
     const timer = setInterval(() => setNowMs(Date.now()), 60000);
@@ -102,12 +102,12 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
   const effectiveTemperatureC = weather?.temperatureC ?? FALLBACK_TEMPERATURE_C;
   const weatherLabel = useMemo(() => {
     const temp = `${effectiveTemperatureC.toFixed(1).replace(/\.0$/, '')} °C`;
-    if (weather !== null) return `${temp} · current weather`;
-    if (weatherLoading) return 'Checking the weather…';
+    if (weather !== null) return t('home.weather.current', { temp });
+    if (weatherLoading) return t('home.weather.checking');
     if (settings.latitude !== null && settings.longitude !== null)
-      return temp + ' · weather unavailable';
-    return `${temp} · default (set your location in Settings)`;
-  }, [weather, weatherLoading, settings.latitude, settings.longitude, effectiveTemperatureC]);
+      return t('home.weather.unavailable', { temp });
+    return t('home.weather.default', { temp });
+  }, [weather, weatherLoading, settings.latitude, settings.longitude, effectiveTemperatureC, t]);
   const [minWarmth, maxWarmth] = warmthRangeFor(
     thermalFeel({ temperatureC: effectiveTemperatureC }, settings),
   );
@@ -135,7 +135,7 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
       );
       await refresh();
     } catch {
-      setFailure('Could not log this wear. Check your history before trying again.');
+      setFailure(t('home.error.logWear'));
     } finally {
       setWearing(false);
     }
@@ -150,13 +150,13 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
     const current = refreshId.current;
     if (!isAiRecommenderConfigured(settings)) {
       setAiSuggestions([]);
-      setAiError('Add your API key in Settings for AI suggestions.');
+      setAiError(t('home.ai.noKey'));
       return;
     }
     const apt = eligibleGarments(garments, { temperatureC: effectiveTemperatureC }, settings);
     if (apt.length === 0) {
       setAiSuggestions([]);
-      setAiError('No items match this temperature. Try adding more items.');
+      setAiError(t('home.ai.noItems'));
       return;
     }
     setAiLoading(true);
@@ -173,11 +173,11 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
     } catch (err) {
       if (current !== refreshId.current) return;
       setAiSuggestions([]);
-      setAiError(err instanceof Error ? err.message : 'Could not get outfit suggestions.');
+      setAiError(err instanceof Error ? err.message : t('ai.error.couldNotGet'));
     } finally {
       if (current === refreshId.current) setAiLoading(false);
     }
-  }, [aiLoading, weatherLoading, settings, garments, effectiveTemperatureC]);
+  }, [aiLoading, weatherLoading, settings, garments, effectiveTemperatureC, t]);
 
   return (
     <View style={styles.root}>
@@ -187,13 +187,13 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
         onActionPress={() => {
           navigation.navigate('Settings');
         }}
-        actionAccessibilityLabel="Settings"
+        actionAccessibilityLabel={t('common.settings')}
         actionTestID="home-settings"
         secondaryActionIcon="plus"
         onSecondaryActionPress={() => {
           navigation.navigate('AddGarment');
         }}
-        secondaryActionAccessibilityLabel="Add item"
+        secondaryActionAccessibilityLabel={t('add.title')}
         secondaryActionTestID="home-add-garment"
       />
 
@@ -213,9 +213,8 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
               <View style={styles.garmentText}>
                 <Text style={styles.garmentName}>{item.name}</Text>
                 <Text style={styles.garmentMeta}>
-                  {CATEGORY_LABEL[item.category]} · {item.wearCount} wear
-                  {item.wearCount === 1 ? '' : 's'}
-                  {item.inLaundry ? ' · In laundry' : ''}
+                  {categoryLabel(t, item.category)} · {t('common.wears', { count: item.wearCount })}
+                  {item.inLaundry ? ` · ${t('common.inLaundry')}` : ''}
                 </Text>
               </View>
             </View>
@@ -242,9 +241,9 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
             {garments.length === 0 ? (
               <EmptyState
                 icon={<HangerIcon size={48} color={theme.colors.onBgFaint} />}
-                title="Your wardrobe is empty"
-                message="Add your first item with a photo to get outfit suggestions."
-                ctaLabel="Add item"
+                title={t('home.empty.title')}
+                message={t('home.empty.message')}
+                ctaLabel={t('add.title')}
                 onCtaPress={() => {
                   navigation.navigate('AddGarment');
                 }}
@@ -253,7 +252,7 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
             ) : (
               <View>
                 <View style={styles.sectionHeader}>
-                  <Text style={styles.section}>Today</Text>
+                  <Text style={styles.section}>{t('home.today')}</Text>
                   <View style={styles.weatherRow}>
                     <CloudIcon size={14} color={theme.colors.onBgFaint} />
                     <Text style={styles.sectionHint} testID="home-weather">
@@ -264,8 +263,8 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
                 {suggestions.length === 0 ? (
                   <Text style={styles.hint}>
                     {garments.some((g) => g.inLaundry)
-                      ? 'No outfits available today. Check which items are in the laundry.'
-                      : 'Save an outfit or pair a top and bottoms or a dress with suitable shoes.'}
+                      ? t('home.noOutfitsLaundry')
+                      : t('home.noOutfitsHint')}
                   </Text>
                 ) : (
                   suggestions.map((s, index) => (
@@ -275,14 +274,19 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
                         <Text style={styles.suggestionName}>{s.name}</Text>
                       </View>
                       <Text style={styles.hint}>
-                        Warmth {minWarmth}–{maxWarmth} for {Math.round(effectiveTemperatureC)} °C ·{' '}
+                        {t('home.suggestion.meta', {
+                          min: minWarmth,
+                          max: maxWarmth,
+                          temp: Math.round(effectiveTemperatureC),
+                        })}
+                        {' · '}
                         {s.plannedToday
-                          ? 'Planned for today'
+                          ? t('home.suggestion.planned')
                           : s.source === 'saved'
                           ? s.favorite
-                            ? 'Available favorite'
-                            : 'Saved outfit'
-                          : 'Based on when you last wore these items'}
+                            ? t('home.suggestion.favorite')
+                            : t('home.suggestion.saved')
+                          : t('home.suggestion.generated')}
                       </Text>
                       <View style={styles.thumbRow}>
                         {s.garment.map((g) => (
@@ -296,7 +300,7 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
                       <WearButton
                         items={s.garment}
                         outfit={outfits.find((item) => item.id === s.outfitId)}
-                        label="Wear today"
+                        label={t('home.wearToday')}
                         onWear={() => onWearSuggestion(s)}
                         disabled={wearing}
                         testID={`home-wear-${index}`}
@@ -312,13 +316,13 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
                   </View>
                   <Button
                     variant="secondary"
-                    label={aiLoading ? 'Getting suggestions…' : 'Suggest an outfit with AI'}
+                    label={aiLoading ? t('home.ai.loading') : t('home.ai.button')}
                     onPress={() => {
                       if (isAiRecommenderConfigured(settings)) setConfirmAi(true);
                       else void onAskAi();
                     }}
                     disabled={aiLoading || weatherLoading}
-                    accessibilityLabel="Get AI outfit suggestions"
+                    accessibilityLabel={t('home.ai.button')}
                     testID="home-ask-ai"
                   />
                   {aiError !== null && (
@@ -333,7 +337,7 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
                       <View style={styles.suggestionNameRow}>
                         <SparklesIcon size={16} color={theme.colors.accent} />
                         <Text style={styles.suggestionName}>{s.title}</Text>
-                        <Text style={styles.aiBadge} accessibilityLabel="Suggested by AI">
+                        <Text style={styles.aiBadge} accessibilityLabel={t('home.ai.badgeA11y')}>
                           AI
                         </Text>
                       </View>
@@ -344,7 +348,7 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
                   ))}
                 </View>
                 <View style={[styles.sectionHeader, styles.newSection]}>
-                  <Text style={styles.section}>Wardrobe</Text>
+                  <Text style={styles.section}>{t('home.wardrobe')}</Text>
                 </View>
               </View>
             )}
@@ -353,10 +357,10 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
         ListFooterComponent={
           <View style={styles.headerGap}>
             <View style={styles.sectionHeader}>
-              <Text style={styles.section}>Outfits</Text>
+              <Text style={styles.section}>{t('home.outfits')}</Text>
               <Button
                 variant="ghost"
-                label="New"
+                label={t('home.new')}
                 onPress={() => {
                   navigation.navigate('OutfitEditor');
                 }}
@@ -364,9 +368,7 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
               />
             </View>
             {favoriteOutfits.length === 0 ? (
-              <Text style={styles.hint}>
-                Combine items from your wardrobe to create your first outfit.
-              </Text>
+              <Text style={styles.hint}>{t('home.noOutfits')}</Text>
             ) : (
               favoriteOutfits.map((o) => (
                 <Card
@@ -377,12 +379,12 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
                   onPress={() => {
                     navigation.navigate('OutfitEditor', { outfitId: o.id });
                   }}
-                  accessibilityLabel={`Edit outfit ${o.name}`}
+                  accessibilityLabel={t('home.editOutfitA11y', { name: o.name })}
                   testID={`home-outfit-${o.id}`}>
                   <Text style={styles.outfitName}>{o.name}</Text>
                   <Text style={styles.garmentMeta}>
-                    {o.garmentIds.length} item{o.garmentIds.length === 1 ? '' : 's'} · {o.wearCount}{' '}
-                    wear{o.wearCount === 1 ? '' : 's'}
+                    {t('common.items', { count: o.garmentIds.length })} ·{' '}
+                    {t('common.wears', { count: o.wearCount })}
                   </Text>
                 </Card>
               ))

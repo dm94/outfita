@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../theme/useTheme';
 import type { Theme } from '../theme/tokens';
 import { CloseIcon } from './icons';
+import { useI18n } from '../i18n/useI18n';
 
 export type ChipVariant = 'default' | 'selected' | 'filter';
 
@@ -29,6 +30,7 @@ export function Chip({
   testID,
 }: ChipProps): React.JSX.Element {
   const { theme } = useTheme();
+  const { t } = useI18n();
   const styles = makeStyles(theme);
 
   const isSelected = variant === 'selected';
@@ -38,7 +40,7 @@ export function Chip({
   const borderColor = isSelected ? theme.colors.primarySoft : theme.colors.outline;
   const textColor = isSelected ? theme.colors.onPrimarySoft : theme.colors.onBg;
 
-  const a11yLabel = accessibilityLabel ?? (isFilter ? `Remove filter ${label}` : label);
+  const a11yLabel = accessibilityLabel ?? (isFilter ? t('common.removeFilter', { label }) : label);
 
   return (
     <Pressable

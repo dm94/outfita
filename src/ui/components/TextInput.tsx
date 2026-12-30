@@ -12,6 +12,7 @@ import {
 import { useTheme } from '../theme/useTheme';
 import type { Theme } from '../theme/tokens';
 import { CloseIcon } from './icons';
+import { useI18n } from '../i18n/useI18n';
 
 export type TextInputType = 'text' | 'numeric' | 'search';
 
@@ -56,6 +57,7 @@ export function TextInput({
   testID,
 }: TextInputProps): React.JSX.Element {
   const { theme } = useTheme();
+  const { t } = useI18n();
   const [focused, setFocused] = useState(false);
   const styles = makeStyles(theme);
 
@@ -94,7 +96,7 @@ export function TextInput({
         {hasClearButton && (
           <Pressable
             onPress={() => onChangeText('')}
-            accessibilityLabel="Clear search"
+            accessibilityLabel={t('common.clearSearch')}
             style={styles.clearButton}
             hitSlop={8}>
             <CloseIcon size={14} color={theme.colors.onBgMuted} />

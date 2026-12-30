@@ -1,5 +1,6 @@
 import { readWardrobeField } from './legacyGarments';
 import type { Garment, Outfit } from './types';
+import { t } from '../i18n';
 
 export const BACKUP_SCHEMA = 'outfita.backup.v2' as const;
 
@@ -34,29 +35,29 @@ export function parseBackup(raw: string, guards: BackupGuards): ParseBackupResul
   try {
     parsed = JSON.parse(raw, readWardrobeField);
   } catch (err) {
-    return { ok: false, error: `Invalid JSON: ${(err as Error).message}` };
+    return { ok: false, error: t('backup.invalidJson', { message: (err as Error).message }) };
   }
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    return { ok: false, error: 'This is not an Outfita backup' };
+    return { ok: false, error: t('backup.notBackup') };
   }
   const obj = parsed as Record<string, unknown>;
   if (obj.schema !== BACKUP_SCHEMA && obj.schema !== 'outfita.backup.v1') {
-    return { ok: false, error: 'Unsupported backup version' };
+    return { ok: false, error: t('backup.unsupportedVersion') };
   }
   if (!guards.isGarmentArray(obj.garments)) {
-    return { ok: false, error: 'Invalid item fields' };
+    return { ok: false, error: t('backup.invalidGarments') };
   }
   if (!guards.isOutfitArray(obj.outfits)) {
-    return { ok: false, error: 'Invalid outfit fields' };
+    return { ok: false, error: t('backup.invalidOutfits') };
   }
   for (const items of [obj.garments, obj.outfits]) {
     if (new Set(items.map((item) => item.id)).size !== items.length) {
-      return { ok: false, error: 'Duplicate IDs in backup' };
+      return { ok: false, error: t('backup.duplicateIds') };
     }
   }
   const exportedAt = obj.exportedAt;
   if (typeof exportedAt !== 'number' || !Number.isFinite(exportedAt)) {
-    return { ok: false, error: 'Invalid export date' };
+    return { ok: false, error: t('backup.invalidDate') };
   }
   return {
     ok: true,

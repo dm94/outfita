@@ -3,9 +3,18 @@ import { Linking, Text, View } from 'react-native';
 import { REPORT_URL, reportAi, type AiFeature, type AiReason } from '../../services/reportAi';
 import { useTheme } from '../theme/useTheme';
 import { Button } from './Button';
+import { useI18n } from '../i18n/useI18n';
+import type { MessageKey } from '../../i18n';
+
+const REASON_KEY: Record<AiReason, MessageKey> = {
+  unsafe: 'reason.unsafe',
+  misleading: 'reason.misleading',
+  other: 'reason.other',
+};
 
 export function AiReport({ feature }: { feature: AiFeature }) {
   const { theme } = useTheme();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState('');
@@ -13,10 +22,10 @@ export function AiReport({ feature }: { feature: AiFeature }) {
     setSending(true);
     try {
       await reportAi(feature, reason);
-      setMessage('Report sent. Thank you.');
+      setMessage(t('aiReport.sent'));
       setOpen(false);
     } catch {
-      setMessage('Report not sent. Please try again.');
+      setMessage(t('aiReport.failed'));
     } finally {
       setSending(false);
     }
@@ -27,7 +36,7 @@ export function AiReport({ feature }: { feature: AiFeature }) {
       {!open ? (
         <Button
           variant="ghost"
-          label="Report AI response"
+          label={t('aiReport.button')}
           onPress={() => {
             setOpen(true);
             setMessage('');
@@ -37,15 +46,12 @@ export function AiReport({ feature }: { feature: AiFeature }) {
         <>
           {REPORT_URL ? (
             <>
-              <Text style={style}>
-                Send only the feature and reason to the maintainer. No photos, item names, responses
-                or keys are attached.
-              </Text>
+              <Text style={style}>{t('aiReport.directHint')}</Text>
               {(['unsafe', 'misleading', 'other'] as const).map((reason) => (
                 <Button
                   variant="secondary"
                   key={reason}
-                  label={'Report as ' + reason}
+                  label={t('aiReport.reportAs', { reason: t(REASON_KEY[reason]) })}
                   disabled={sending}
                   onPress={() => {
                     void submit(reason);
@@ -55,26 +61,23 @@ export function AiReport({ feature }: { feature: AiFeature }) {
             </>
           ) : (
             <>
-              <Text style={style}>
-                Reports currently open on GitHub and are public. Describe the issue without
-                including personal data, photos or API keys. Nothing from your wardrobe is attached.
-              </Text>
+              <Text style={style}>{t('aiReport.githubHint')}</Text>
               <Button
                 variant="secondary"
-                label="Open GitHub report"
+                label={t('aiReport.openGithub')}
                 onPress={() => {
                   void Linking.openURL(
                     'https://github.com/dm94/outfita/issues/new?title=AI%20' +
                       feature +
                       '%20feedback',
-                  ).catch(() => setMessage('Could not open GitHub.'));
+                  ).catch(() => setMessage(t('aiReport.errorGithub')));
                 }}
               />
             </>
           )}
           <Button
             variant="ghost"
-            label="Cancel"
+            label={t('common.cancel')}
             disabled={sending}
             onPress={() => setOpen(false)}
           />

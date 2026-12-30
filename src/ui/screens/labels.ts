@@ -5,49 +5,56 @@ import {
   type GarmentColor,
   type GarmentWarmth,
 } from '../../domain';
+import type { TFunction } from '../../i18n';
 
-export const CATEGORY_LABEL: Record<GarmentCategory, string> = {
-  t_shirt: 'T-shirt',
-  shirt: 'Shirt',
-  sweater: 'Sweater',
-  pants: 'Pants',
-  shorts: 'Shorts',
-  skirt: 'Skirt',
-  dress: 'Dress',
-  coat: 'Coat',
-  jacket: 'Jacket',
-  sweatshirt: 'Sweatshirt',
-  shoes: 'Shoes',
-  sneakers: 'Sneakers',
-  boots: 'Boots',
-  accessory: 'Accessory',
+export const CATEGORY_KEY: Record<GarmentCategory, `category.${GarmentCategory}`> = {
+  t_shirt: 'category.t_shirt',
+  shirt: 'category.shirt',
+  sweater: 'category.sweater',
+  pants: 'category.pants',
+  shorts: 'category.shorts',
+  skirt: 'category.skirt',
+  dress: 'category.dress',
+  coat: 'category.coat',
+  jacket: 'category.jacket',
+  sweatshirt: 'category.sweatshirt',
+  shoes: 'category.shoes',
+  sneakers: 'category.sneakers',
+  boots: 'category.boots',
+  accessory: 'category.accessory',
 };
 
-export const CATEGORY_OPTIONS = GARMENT_CATEGORIES.map((c) => ({
-  value: c,
-  label: CATEGORY_LABEL[c],
-}));
+export function categoryLabel(t: TFunction, category: GarmentCategory): string {
+  return t(CATEGORY_KEY[category]);
+}
 
-export const COLOR_LABEL: Record<GarmentColor, string> = {
-  black: 'Black',
-  white: 'White',
-  gray: 'Gray',
-  blue: 'Blue',
-  navy: 'Navy blue',
-  red: 'Red',
-  green: 'Green',
-  yellow: 'Yellow',
-  orange: 'Orange',
-  pink: 'Pink',
-  purple: 'Purple',
-  brown: 'Brown',
-  beige: 'Beige',
+export function categoryOptions(t: TFunction) {
+  return GARMENT_CATEGORIES.map((c) => ({ value: c, label: categoryLabel(t, c) }));
+}
+
+export const COLOR_KEY: Record<GarmentColor, `color.${GarmentColor}`> = {
+  black: 'color.black',
+  white: 'color.white',
+  gray: 'color.gray',
+  blue: 'color.blue',
+  navy: 'color.navy',
+  red: 'color.red',
+  green: 'color.green',
+  yellow: 'color.yellow',
+  orange: 'color.orange',
+  pink: 'color.pink',
+  purple: 'color.purple',
+  brown: 'color.brown',
+  beige: 'color.beige',
 };
 
-export const COLOR_OPTIONS = GARMENT_COLORS.map((c) => ({
-  value: c,
-  label: COLOR_LABEL[c],
-}));
+export function colorLabel(t: TFunction, color: GarmentColor): string {
+  return t(COLOR_KEY[color]);
+}
+
+export function colorOptions(t: TFunction) {
+  return GARMENT_COLORS.map((c) => ({ value: c, label: colorLabel(t, c) }));
+}
 
 export const COLOR_HEX: Record<GarmentColor, readonly [string, string]> = {
   black: ['#1F2222', '#2C2F2F'],
@@ -65,18 +72,24 @@ export const COLOR_HEX: Record<GarmentColor, readonly [string, string]> = {
   beige: ['#D8C7A9', '#D8C7A9'],
 };
 
-export const WARMTH_LABEL: Record<GarmentWarmth, string> = {
-  0: 'Summer',
-  1: 'Mild',
-  2: 'Warm',
-  3: 'Winter',
+export const WARMTH_KEY: Record<GarmentWarmth, `warmth.${GarmentWarmth}`> = {
+  0: 'warmth.0',
+  1: 'warmth.1',
+  2: 'warmth.2',
+  3: 'warmth.3',
 };
 
-export const WARMTH_OPTIONS = [0, 1, 2, 3].map((w) => ({
-  value: w as GarmentWarmth,
-  label: WARMTH_LABEL[w as GarmentWarmth],
-}));
+export function warmthLabel(t: TFunction, warmth: GarmentWarmth): string {
+  return t(WARMTH_KEY[warmth]);
+}
 
-export function colorsLabel(colors: readonly GarmentColor[]): string {
-  return colors.map((c) => COLOR_LABEL[c]).join(' · ');
+export function warmthOptions(t: TFunction) {
+  return [0, 1, 2, 3].map((w) => ({
+    value: w as GarmentWarmth,
+    label: warmthLabel(t, w as GarmentWarmth),
+  }));
+}
+
+export function colorsLabel(t: TFunction, colors: readonly GarmentColor[]): string {
+  return colors.map((c) => colorLabel(t, c)).join(' · ');
 }

@@ -9,6 +9,7 @@ import {
   type GarmentWarmth,
 } from '../domain';
 import type { VisionSuggestion } from './types';
+import { getActiveLanguage, t } from '../i18n';
 
 export const VISION_TIMEOUT_MS = 30_000;
 
@@ -34,23 +35,29 @@ export function resolveVisionConfig(settings: VisionSettings): {
   readonly baseUrl: string;
   readonly model: string;
 } {
-  if (!isTrustedTransport(settings.visionBaseUrl))
-    throw new Error('Use an HTTPS provider URL without credentials or query parameters.');
+  if (!isTrustedTransport(settings.visionBaseUrl)) throw new Error(t('validation.secureProvider'));
   const baseUrl = visionEndpoint(settings.visionBaseUrl);
   const model = settings.visionModel.trim() || DEFAULT_VISION_MODEL;
   return { baseUrl, model };
 }
 
-export const VISION_PROMPT = [
-  'Analyze this item of clothing. Return only a valid JSON object, in English.',
-  'Include exactly these fields:',
-  '- "name": a short English name such as "Oversized white T-shirt".',
-  `- "category": one of these exact values: ${GARMENT_CATEGORIES.join(', ')}.`,
-  '- "tags": up to four short lowercase style tags such as "casual", "party", "work".',
-  `- "colors": one or two of these exact values: ${GARMENT_COLORS.join(', ')}.`,
-  '- "warmth": a number from 0 to 3 (0 = summer, 1 = mild, 2 = warm, 3 = winter).',
-  'Return JSON only.',
-].join('\n');
+export function buildVisionPrompt(): string {
+  const spanish = getActiveLanguage() === 'es';
+  return [
+    'Analyze this item of clothing. Return only a valid JSON object.',
+    'Include exactly these fields:',
+    spanish
+      ? '- "name": a short Spanish name such as "Camiseta blanca".'
+      : '- "name": a short English name such as "Oversized white T-shirt".',
+    `- "category": one of these exact values: ${GARMENT_CATEGORIES.join(', ')}.`,
+    spanish
+      ? '- "tags": up to four lowercase Spanish style tags such as "fiesta", "trabajo".'
+      : '- "tags": up to four short lowercase style tags such as "casual", "party", "work".',
+    `- "colors": one or two of these exact values: ${GARMENT_COLORS.join(', ')}.`,
+    '- "warmth": a number from 0 to 3 (0 = summer, 1 = mild, 2 = warm, 3 = winter).',
+    'Return JSON only.',
+  ].join('\n');
+}
 
 const DEFAULT_IMAGE_MIME = 'image/jpeg';
 
@@ -198,7 +205,7 @@ export async function recognizeGarment(
   } = {},
 ): Promise<VisionSuggestion> {
   if (!isVisionConfigured(settings)) {
-    throw new Error('Add your API key in Settings to use photo recognition.');
+    throw new Error(t('vision.error.apiKey'));
   }
 
   const doFetch = dependencies.fetchImpl ?? fetch;
@@ -213,7 +220,7 @@ export async function recognizeGarment(
       {
         role: 'user',
         content: [
-          { type: 'text', text: VISION_PROMPT },
+          { type: 'text', text: buildVisionPrompt() },
           {
             type: 'image_url',
             image_url: { url: toVisionImageUrl(base64Image) },
@@ -238,31 +245,31 @@ export async function recognizeGarment(
       signal: controller.signal,
     });
   } catch {
-    throw new Error('Could not reach the vision service. Check the connection and try again.');
+    throw new Error(t('vision.error.unreachable'));
   } finally {
     clearTimeout(timer);
   }
 
   if (!response.ok) {
-    throw new Error(`The vision service returned HTTP ${response.status}.`);
+    throw new Error(t('vision.error.http', { status: response.status }));
   }
 
   let outer: unknown;
   try {
     outer = JSON.parse(await response.text());
   } catch {
-    throw new Error('The vision service did not return valid JSON.');
+    throw new Error(t('vision.error.invalidJson'));
   }
   if (!isRecord(outer) || !Array.isArray(outer.choices) || outer.choices.length === 0) {
-    throw new Error('The vision response has no choices.');
+    throw new Error(t('vision.error.noChoices'));
   }
   const firstChoice = outer.choices[0] as unknown;
   if (!isRecord(firstChoice) || !isRecord(firstChoice.message)) {
-    throw new Error('Unexpected vision response format.');
+    throw new Error(t('vision.error.format'));
   }
   const content = firstChoice.message.content;
   if (typeof content !== 'string' || content.trim().length === 0) {
-    throw new Error('The vision model returned no content.');
+    throw new Error(t('vision.error.noContent'));
   }
 
   const rawJson = extractJsonCandidate(stripMarkdownFences(content));
@@ -270,15 +277,15 @@ export async function recognizeGarment(
   try {
     parsed = JSON.parse(rawJson);
   } catch {
-    throw new Error('The model did not return valid item JSON.');
+    throw new Error(t('vision.error.itemJson'));
   }
   if (!isRecord(parsed)) {
-    throw new Error('The model did not return an item object.');
+    throw new Error(t('vision.error.itemObject'));
   }
 
   const rawName = typeof parsed.name === 'string' ? parsed.name.trim() : '';
   if (rawName.length === 0) {
-    throw new Error('The model did not identify the item name.');
+    throw new Error(t('vision.error.noName'));
   }
 
   const catalog = new Set<GarmentColor>();

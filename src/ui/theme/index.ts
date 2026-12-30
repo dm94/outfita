@@ -24,4 +24,4 @@ export type {
 } from './tokens';
 
 export { DEFAULT_PREFERENCES, isPreferences, mergePreferences } from './preferences';
-export type { Preferences, WeightUnit } from './preferences';
+export type { Language, Preferences, WeightUnit } from './preferences';

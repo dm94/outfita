@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../theme/useTheme';
 import type { Theme } from '../theme/tokens';
 import { MinusIcon, PlusIcon } from './icons';
+import { useI18n } from '../i18n/useI18n';
 
 export interface StepperProps {
   /** Current numeric value. */
@@ -42,6 +43,7 @@ export function Stepper({
   testID,
 }: StepperProps): React.JSX.Element {
   const { theme } = useTheme();
+  const { t } = useI18n();
   const styles = makeStyles(theme);
   const holdTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const holdTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -86,7 +88,9 @@ export function Stepper({
         onPressOut={stopHold}
         disabled={!canDecrement}
         accessibilityRole="button"
-        accessibilityLabel={`Decrease ${label ?? 'value'}`}
+        accessibilityLabel={t('common.decrease', {
+          label: label ?? t('common.value').toLowerCase(),
+        })}
         accessibilityState={{ disabled: !canDecrement }}
         style={[styles.button, !canDecrement && styles.buttonDisabled]}>
         <MinusIcon size={20} color={canDecrement ? theme.colors.primary : theme.colors.onBgFaint} />
@@ -95,7 +99,7 @@ export function Stepper({
       <View
         style={styles.valueContainer}
         accessibilityRole="text"
-        accessibilityLabel={`${label ?? 'Value'}: ${valueText}`}>
+        accessibilityLabel={`${label ?? t('common.value')}: ${valueText}`}>
         <Text style={[styles.value, { color: theme.colors.onBg }]}>{valueText}</Text>
       </View>
 
@@ -105,7 +109,9 @@ export function Stepper({
         onPressOut={stopHold}
         disabled={!canIncrement}
         accessibilityRole="button"
-        accessibilityLabel={`Increase ${label ?? 'value'}`}
+        accessibilityLabel={t('common.increase', {
+          label: label ?? t('common.value').toLowerCase(),
+        })}
         accessibilityState={{ disabled: !canIncrement }}
         style={[styles.button, !canIncrement && styles.buttonDisabled]}>
         <PlusIcon size={20} color={canIncrement ? theme.colors.primary : theme.colors.onBgFaint} />

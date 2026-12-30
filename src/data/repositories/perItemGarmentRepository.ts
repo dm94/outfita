@@ -7,13 +7,14 @@ import { markGarmentWorn, markOutfitWorn } from '../../domain/validation';
 import { isGarment, isGarmentArray, isOutfitArray, isGarmentMetadata } from '../storage/serializer';
 import { KEY_GARMENTS, KEY_OUTFITS } from '../storage/keys';
 import type { GarmentRepository, OutfitRepository } from './types';
+import { t } from '../../i18n';
 
 const HEAD = KEY_GARMENTS + '.head';
 const ITEM = KEY_GARMENTS + '.g.';
 const PHOTO = KEY_GARMENTS + '.photo.';
 const CHUNK = KEY_GARMENTS + '.c.';
 const REVISION = KEY_GARMENTS + '.revision.';
-const invalid = 'Storage is corrupted. The original data has been preserved.';
+const invalidMessage = (): string => t('storage.corrupted');
 
 export interface PerItemStorage {
   getItem(key: string): Promise<string | null>;
@@ -147,7 +148,7 @@ async function commit(
   async function write(key: string, value: string) {
     staged.push(key);
     await store.setItem(key, value);
-    if ((await store.getItem(key)) !== value) throw new Error('Could not verify the write');
+    if ((await store.getItem(key)) !== value) throw new Error(t('storage.verifyWrite'));
   }
   try {
     const rows: Row[] = [];
@@ -156,7 +157,7 @@ async function commit(
         rows.push(entry);
         continue;
       }
-      if (!isGarment(entry)) throw new Error('Invalid item');
+      if (!isGarment(entry)) throw new Error(t('storage.invalidItem'));
       const { id, imageUri, ...fields } = entry;
       const base = ITEM + encodeURIComponent(id);
       const suffix = revision + '.' + rows.length;
@@ -183,9 +184,9 @@ async function commit(
           ].slice(0, 3)
         : previous.versions;
     const head = { rows, outfits: changes.outfits ?? previous.outfits, versions, revision };
-    if (!validSnapshot(head)) throw new CorruptData(invalid);
+    if (!validSnapshot(head)) throw new CorruptData(invalidMessage());
     const serialized = JSON.stringify({ ...head, ids: rows.map((row) => row.id) });
-    if (serialized.length > 600000) throw new Error('The wardrobe index is too large');
+    if (serialized.length > 600000) throw new Error(t('storage.indexTooLarge'));
     await store.setItem(HEAD, serialized);
     const keep = keys(head);
     await clean(
@@ -215,38 +216,38 @@ async function load(store: PerItemStorage): Promise<Head> {
       parsed.ids.length !== stored.rows.length ||
       stored.rows.some((row, i) => row.id !== parsed.ids[i])
     ) {
-      throw new CorruptData(invalid);
+      throw new CorruptData(invalidMessage());
     }
     return stored;
   }
   const outfitsRaw = await store.getItem(KEY_OUTFITS);
   const outfits = outfitsRaw === null ? [] : decode(outfitsRaw);
-  if (!isOutfitArray(outfits)) throw new CorruptData(invalid);
+  if (!isOutfitArray(outfits)) throw new CorruptData(invalidMessage());
   const empty: Head = { rows: [], outfits, revision: 0, versions: [] };
   const obsolete: string[] = outfitsRaw === null ? [] : [KEY_OUTFITS];
   const garments: Garment[] = [];
   if (validIds(parsed?.ids)) {
     empty.rows = parsed.ids.map((id) => ({ id, meta: ITEM + encodeURIComponent(id), photo: null }));
     garments.push(...(await readRows(store, empty.rows)));
-    if (garments.length !== empty.rows.length) throw new CorruptData(invalid);
+    if (garments.length !== empty.rows.length) throw new CorruptData(invalidMessage());
   } else {
-    if (raw !== null && !Array.isArray(parsed?.chunks)) throw new CorruptData(invalid);
+    if (raw !== null && !Array.isArray(parsed?.chunks)) throw new CorruptData(invalidMessage());
     let count = 0;
     while (true) {
       const chunk = await store.getItem(CHUNK + count);
       if (chunk === null) break;
       const items = decode(chunk);
-      if (!isGarmentArray(items)) throw new CorruptData(invalid);
+      if (!isGarmentArray(items)) throw new CorruptData(invalidMessage());
       garments.push(...items);
       obsolete.push(CHUNK + count);
       count++;
     }
-    if (parsed?.chunks && count !== parsed.chunks.length) throw new CorruptData(invalid);
+    if (parsed?.chunks && count !== parsed.chunks.length) throw new CorruptData(invalidMessage());
     if (!count) {
       const legacy = await store.getItem(KEY_GARMENTS);
       if (legacy !== null) {
         const items = decode(legacy);
-        if (!isGarmentArray(items)) throw new CorruptData(invalid);
+        if (!isGarmentArray(items)) throw new CorruptData(invalidMessage());
         garments.push(...items);
         obsolete.push(KEY_GARMENTS);
       }
@@ -357,7 +358,7 @@ export function createWardrobe(store: PerItemStorage) {
 
   async function backup(snapshot: Snapshot) {
     const items = await readRows(store, snapshot.rows);
-    if (items.length !== snapshot.rows.length) throw new CorruptData(invalid);
+    if (items.length !== snapshot.rows.length) throw new CorruptData(invalidMessage());
     return createBackup(items, snapshot.outfits);
   }
 
@@ -374,7 +375,7 @@ export function createWardrobe(store: PerItemStorage) {
             outfit.garmentIds.length !== ids.size ||
             !outfit.garmentIds.every((id) => ids.has(id)))
         ) {
-          throw new Error('The outfit has changed. Select it again.');
+          throw new Error(t('storage.outfitChanged'));
         }
         const selected = await readRows(
           store,
@@ -386,7 +387,7 @@ export function createWardrobe(store: PerItemStorage) {
           selected.length !== ids.size ||
           selected.some((g) => g.inLaundry)
         ) {
-          throw new Error('One or more items are unavailable.');
+          throw new Error(t('storage.itemsUnavailable'));
         }
         const updates = new Map(selected.map((g) => [g.id, markGarmentWorn(g, now)]));
         await commit(
@@ -406,7 +407,7 @@ export function createWardrobe(store: PerItemStorage) {
           metadata.length !== head.rows.length ||
           latestUsage([...metadata, ...head.outfits])?.time !== time
         )
-          throw new Error('The history has changed. Reopen the calendar.');
+          throw new Error(t('storage.historyChanged'));
         const ids = new Set(
           metadata.filter((item) => item.lastWornAt === time).map((item) => item.id),
         );
@@ -414,7 +415,7 @@ export function createWardrobe(store: PerItemStorage) {
           store,
           head.rows.filter((row) => ids.has(row.id)),
         );
-        if (affected.length !== ids.size) throw new CorruptData(invalid);
+        if (affected.length !== ids.size) throw new CorruptData(invalidMessage());
         const updates = new Map(affected.map((item) => [item.id, withoutLastUsage(item, time)]));
         await commit(
           store,
@@ -444,7 +445,7 @@ export function createWardrobe(store: PerItemStorage) {
     recover: (timestamp: number) =>
       run(async (head) => {
         const version = head.versions.find((v) => v.timestamp === timestamp);
-        if (!version) throw new Error('This snapshot is no longer available');
+        if (!version) throw new Error(t('storage.snapshotUnavailable'));
         await backup(version);
         await commit(store, head, { garments: version.rows, outfits: version.outfits }, 'always');
       }),

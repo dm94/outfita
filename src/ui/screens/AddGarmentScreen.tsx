@@ -20,8 +20,9 @@ import type { Theme } from '../theme/tokens';
 import { Button, Chip, Header, TextInput } from '../components';
 import { PlusIcon } from '../components/icons';
 import { pickImage, pickedImageToDataUri } from './pickImage';
-import { CATEGORY_OPTIONS, COLOR_LABEL, COLOR_OPTIONS, WARMTH_OPTIONS } from './labels';
+import { categoryOptions, colorOptions, warmthOptions } from './labels';
 import type { RootStackScreenProps } from '../../app/navigation/types';
+import { useI18n } from '../i18n/useI18n';
 
 interface GarmentFormState {
   readonly imageUri: string;
@@ -45,6 +46,7 @@ export function AddGarmentScreen({
   navigation,
 }: RootStackScreenProps<'AddGarment'>): React.JSX.Element {
   const { theme } = useTheme();
+  const { t } = useI18n();
   const styles = makeStyles(theme);
   const [form, setForm] = useState<GarmentFormState>(INITIAL_FORM);
   const [price, setPrice] = useState('');
@@ -71,14 +73,14 @@ export function AddGarmentScreen({
       .then((items) => {
         if (!cancelled) setInventory(items);
       })
-      .catch(() => setSaveError('Could not check for similar items.'));
+      .catch(() => setSaveError(t('add.error.similar')));
     void repositories.settingsRepository.get().then((s) => {
       if (!cancelled) setSettings(s);
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [t]);
 
   const draft: GarmentDraft = {
     name: form.name,
@@ -109,7 +111,7 @@ export function AddGarmentScreen({
   };
 
   const removeTag = (tag: string): void => {
-    setForm((f) => ({ ...f, tags: f.tags.filter((t) => t !== tag) }));
+    setForm((f) => ({ ...f, tags: f.tags.filter((value) => value !== tag) }));
   };
 
   const onPickPhoto = async (): Promise<void> => {
@@ -123,7 +125,7 @@ export function AddGarmentScreen({
         setForm((f) => ({ ...f, imageUri: pickedImageToDataUri(image) }));
       }
     } catch {
-      setPickError('Could not process the photo. Try another image.');
+      setPickError(t('add.error.photo'));
     } finally {
       setPicking(false);
     }
@@ -134,7 +136,7 @@ export function AddGarmentScreen({
       return;
     }
     if (settings === null || !isVisionConfigured(settings)) {
-      setAiError('Add your API key in Settings to use photo recognition.');
+      setAiError(t('vision.error.apiKey'));
       return;
     }
     setAiError(null);
@@ -152,7 +154,7 @@ export function AddGarmentScreen({
         warmth,
       }));
     } catch (err) {
-      setAiError(err instanceof Error ? err.message : 'Could not fill in item details.');
+      setAiError(err instanceof Error ? err.message : t('add.error.aiFill'));
     } finally {
       setAiLoading(false);
     }
@@ -165,7 +167,7 @@ export function AddGarmentScreen({
       if (!validation.valid) return;
       await repositories.garmentRepository.save({ ...createGarmentFromDraft(draft), priceCents });
     } catch {
-      setSaveError('Could not save this item. Check available storage.');
+      setSaveError(t('add.error.save'));
       return;
     } finally {
       setSaving(false);
@@ -178,18 +180,18 @@ export function AddGarmentScreen({
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.bg }]}>
       <Header
-        title="Add item"
+        title={t('add.title')}
         showBack={true}
         onBack={() => {
           navigation.goBack();
         }}
       />
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-        <Text style={styles.section}>Photo</Text>
+        <Text style={styles.section}>{t('add.photo')}</Text>
         <Pressable
           accessibilityRole="button"
           disabled={picking || aiLoading}
-          accessibilityLabel="Choose an item photo"
+          accessibilityLabel={t('add.choosePhotoA11y')}
           onPress={() => {
             void onPickPhoto();
           }}
@@ -201,7 +203,7 @@ export function AddGarmentScreen({
             <View style={styles.photoPlaceholder}>
               <PlusIcon size={28} color={theme.colors.onBgFaint} />
               <Text style={[styles.photoHint, { color: theme.colors.onBgFaint }]}>
-                Choose from gallery
+                {t('add.chooseGallery')}
               </Text>
             </View>
           )}
@@ -213,7 +215,7 @@ export function AddGarmentScreen({
         {form.imageUri.length > 0 && (
           <Button
             variant="secondary"
-            label={aiLoading ? 'Analyzing photo…' : 'Fill in with AI'}
+            label={aiLoading ? t('add.analyzing') : t('add.fillAi')}
             onPress={() => {
               if (settings && isVisionConfigured(settings)) setConfirmAi(true);
               else void onFillWithAi();
@@ -228,28 +230,33 @@ export function AddGarmentScreen({
         )}
 
         <TextInput
-          label="Name"
+          label={t('common.name')}
           value={form.name}
           onChangeText={(name) => {
             setForm((f) => ({ ...f, name }));
           }}
-          placeholder="Oversized white T-shirt"
+          placeholder={t('add.namePlaceholder')}
           error={validation.issues.find((i) => i.field === 'name')?.message}
         />
 
-        <Text style={styles.section}>Style tags</Text>
+        <Text style={styles.section}>{t('add.tags')}</Text>
         <View style={styles.tagRow}>
           <View style={styles.tagInput}>
             <TextInput
-              label="Add tag"
+              label={t('add.addTag')}
               value={tagDraft}
               onChangeText={setTagDraft}
               onSubmitEditing={addTag}
-              returnKeyLabel="Add"
-              placeholder="casual, work…"
+              returnKeyLabel={t('common.add')}
+              placeholder={t('add.tagsPlaceholder')}
             />
           </View>
-          <Button variant="ghost" label="Add" onPress={addTag} testID="add-garment-add-tag" />
+          <Button
+            variant="ghost"
+            label={t('common.add')}
+            onPress={addTag}
+            testID="add-garment-add-tag"
+          />
         </View>
         {form.tags.length > 0 && (
           <View style={styles.chipRow}>
@@ -261,15 +268,15 @@ export function AddGarmentScreen({
                 onPress={() => {
                   removeTag(tag);
                 }}
-                accessibilityLabel={`Remove tag ${tag}`}
+                accessibilityLabel={t('add.removeTagA11y', { tag })}
               />
             ))}
           </View>
         )}
 
-        <Text style={styles.section}>Category</Text>
+        <Text style={styles.section}>{t('common.category')}</Text>
         <View style={styles.chipRow}>
-          {CATEGORY_OPTIONS.map((option) => (
+          {categoryOptions(t).map((option) => (
             <Chip
               key={option.value}
               label={option.label}
@@ -281,12 +288,12 @@ export function AddGarmentScreen({
           ))}
         </View>
 
-        <Text style={styles.section}>Colors</Text>
+        <Text style={styles.section}>{t('common.colors')}</Text>
         <View style={styles.chipRow}>
-          {COLOR_OPTIONS.map((option) => (
+          {colorOptions(t).map((option) => (
             <Chip
               key={option.value}
-              label={COLOR_LABEL[option.value]}
+              label={option.label}
               variant={form.colors.includes(option.value) ? 'selected' : 'default'}
               onPress={() => {
                 toggleColor(option.value);
@@ -296,13 +303,13 @@ export function AddGarmentScreen({
         </View>
         {validation.issues.find((i) => i.field === 'colors') !== undefined && (
           <Text style={[styles.error, { color: theme.colors.danger }]}>
-            Choose at least one color
+            {t('validation.colors')}
           </Text>
         )}
 
-        <Text style={styles.section}>Warmth</Text>
+        <Text style={styles.section}>{t('common.warmth')}</Text>
         <View style={styles.chipRow}>
-          {WARMTH_OPTIONS.map((option) => (
+          {warmthOptions(t).map((option) => (
             <Chip
               key={option.value}
               label={option.label}
@@ -315,24 +322,24 @@ export function AddGarmentScreen({
         </View>
 
         <TextInput
-          label="Purchase price (€) · optional"
+          label={t('add.price')}
           type="numeric"
           value={price}
           onChangeText={setPrice}
-          error={
-            priceCents === undefined ? 'Enter a price with up to two decimal places' : undefined
-          }
+          error={priceCents === undefined ? t('add.priceError') : undefined}
         />
         {similar.length > 0 && (
           <Text style={{ color: theme.colors.onBgMuted }}>
-            Same category and a matching color · {similar.slice(0, 3).join(', ')}
-            {similar.length > 3 ? '…' : ''}
+            {t('add.similar', {
+              names: similar.slice(0, 3).join(', '),
+              more: similar.length > 3 ? '…' : '',
+            })}
           </Text>
         )}
         {!!saveError && <Text style={{ color: theme.colors.danger }}>{saveError}</Text>}
         <View style={styles.footer}>
           <Button
-            label={saving ? 'Saving…' : 'Save item'}
+            label={saving ? t('common.saving') : t('add.save')}
             onPress={() => {
               void onSave();
             }}

@@ -1,12 +1,16 @@
 import React from 'react';
 import { Linking, ScrollView, Text, View } from 'react-native';
-import policy from '../../domain/privacy.json';
+import policyEn from '../../domain/privacy.json';
+import policyEs from '../../domain/privacy.es.json';
 import { useTheme } from '../theme/useTheme';
 import { Header, Button } from '../components';
 import type { RootStackScreenProps } from '../../app/navigation/types';
+import { useI18n } from '../i18n/useI18n';
 
 export function PrivacyScreen({ navigation }: RootStackScreenProps<'Privacy'>) {
   const { theme } = useTheme();
+  const { t, language } = useI18n();
+  const policy = language === 'es' ? policyEs : policyEn;
   const [mailError, setMailError] = React.useState(false);
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.bg }}>
@@ -36,7 +40,7 @@ export function PrivacyScreen({ navigation }: RootStackScreenProps<'Privacy'>) {
         </Text>
         <Button
           variant="secondary"
-          label="Email support and privacy"
+          label={t('privacy.email')}
           onPress={() => {
             setMailError(false);
             void Linking.openURL('mailto:' + policy.contact).catch(() => setMailError(true));
@@ -46,11 +50,15 @@ export function PrivacyScreen({ navigation }: RootStackScreenProps<'Privacy'>) {
           <Text
             accessibilityLiveRegion="polite"
             style={{ ...theme.typography.body, color: theme.colors.onBg }}>
-            Could not open an email app. Copy the address above to contact us.
+            {t('privacy.errorEmail')}
           </Text>
         )}
       </ScrollView>
-      <Button label="Close" onPress={() => navigation.goBack()} testID="privacy-close" />
+      <Button
+        label={t('common.close')}
+        onPress={() => navigation.goBack()}
+        testID="privacy-close"
+      />
     </View>
   );
 }

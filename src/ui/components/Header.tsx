@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../theme/useTheme';
 import type { Theme } from '../theme/tokens';
 import { ChevronLeftIcon, PlusIcon, SlidersIcon } from './icons';
+import { useI18n } from '../i18n/useI18n';
 
 export interface HeaderProps {
   /** Screen title. */
@@ -65,6 +66,7 @@ export function Header({
   testID,
 }: HeaderProps): React.JSX.Element {
   const { theme } = useTheme();
+  const { t } = useI18n();
   const styles = makeStyles(theme);
   const hasPrimaryAction =
     (actionIcon !== undefined || actionLabel !== undefined) && onActionPress !== undefined;
@@ -79,7 +81,7 @@ export function Header({
           <Pressable
             onPress={onBack}
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel={t('common.back')}
             hitSlop={8}
             style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
             <View style={styles.backBox}>

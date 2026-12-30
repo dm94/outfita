@@ -9,38 +9,40 @@ import {
   type Outfit,
   type WardrobeStats,
 } from '../../domain';
-import { CATEGORY_LABEL } from './labels';
+import { categoryLabel } from './labels';
 import { useTheme } from '../theme/useTheme';
 import type { Theme } from '../theme/tokens';
 import { Card, Header, EmptyState } from '../components';
 import { HangerIcon } from '../components/icons';
 import type { RootStackScreenProps } from '../../app/navigation/types';
+import { t as translateMessage } from '../../i18n';
+import { useI18n } from '../i18n/useI18n';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function lastWornLabel(lastWornAt: number | null, nowMs: number): string {
-  if (lastWornAt === null) return 'Never worn';
+  if (lastWornAt === null) return translateMessage('stats.neverWorn');
   const days = Math.floor((nowMs - lastWornAt) / DAY_MS);
-  if (days <= 0) return 'today';
-  if (days === 1) return 'yesterday';
-  return `${days} days ago`;
+  if (days <= 0) return translateMessage('stats.today');
+  if (days === 1) return translateMessage('stats.yesterday');
+  return translateMessage('stats.daysAgo', { days });
 }
 
 export function garmentStatLine(g: Omit<Garment, 'imageUri'>, nowMs: number): string {
-  return `${g.name} · ${g.wearCount} wear${g.wearCount === 1 ? '' : 's'} · ${lastWornLabel(
-    g.lastWornAt,
-    nowMs,
-  )}`;
+  return `${g.name} · ${translateMessage('common.wears', {
+    count: g.wearCount,
+  })} · ${lastWornLabel(g.lastWornAt, nowMs)}`;
 }
 
 export function outfitStatLine(o: Outfit, nowMs: number): string {
-  return `${o.name} · ${o.wearCount} wear${o.wearCount === 1 ? '' : 's'}${
-    o.favorite ? ' · favorite' : ''
-  } · ${lastWornLabel(o.lastWornAt, nowMs)}`;
+  const wears = translateMessage('common.wears', { count: o.wearCount });
+  const favorite = o.favorite ? ` · ${translateMessage('stats.favorite')}` : '';
+  return `${o.name} · ${wears}${favorite} · ${lastWornLabel(o.lastWornAt, nowMs)}`;
 }
 
 export function StatsScreen({ navigation }: RootStackScreenProps<'Stats'>): React.JSX.Element {
   const { theme } = useTheme();
+  const { t } = useI18n();
   const styles = makeStyles(theme);
   const [stats, setStats] = useState<WardrobeStats | null>(null);
 
@@ -73,7 +75,7 @@ export function StatsScreen({ navigation }: RootStackScreenProps<'Stats'>): Reac
   return (
     <View style={styles.root}>
       <Header
-        title="Wear statistics"
+        title={t('stats.title')}
         showBack={true}
         onBack={() => {
           navigation.goBack();
@@ -82,34 +84,37 @@ export function StatsScreen({ navigation }: RootStackScreenProps<'Stats'>): Reac
       <ScrollView contentContainerStyle={styles.body} accessible={true}>
         {stats === null ? (
           <Text style={styles.sectionHint} testID="stats-loading">
-            {failed ? 'Could not load wardrobe data.' : 'Calculating statistics…'}
+            {failed ? t('stats.error') : t('stats.loading')}
           </Text>
         ) : (
           <View testID="stats-content">
-            <Text style={styles.groupTitle}>Overview</Text>
+            <Text style={styles.groupTitle}>{t('stats.overview')}</Text>
             <Card
               style={styles.card}
-              accessibilityLabel={`Total items: ${stats.totalGarments}. Total outfits: ${stats.totalOutfits}.`}>
+              accessibilityLabel={t('stats.totalsA11y', {
+                items: stats.totalGarments,
+                outfits: stats.totalOutfits,
+              })}>
               <Text style={styles.itemStrong} testID="stats-totals">
-                {stats.totalGarments} item{stats.totalGarments === 1 ? '' : 's'} ·{' '}
-                {stats.totalOutfits} outfit{stats.totalOutfits === 1 ? '' : 's'} ·{' '}
-                {stats.favoriteOutfits} favorite{stats.favoriteOutfits === 1 ? '' : 's'}
+                {t('common.items', { count: stats.totalGarments })} ·{' '}
+                {t('common.outfits', { count: stats.totalOutfits })} ·{' '}
+                {t('common.favorites', { count: stats.favoriteOutfits })}
               </Text>
             </Card>
 
-            <Text style={styles.groupTitle}>Items by category</Text>
+            <Text style={styles.groupTitle}>{t('stats.byCategory')}</Text>
             <Card style={styles.card}>
               {GARMENT_CATEGORIES.filter((c) => stats.byCategory[c] > 0).map((c) => (
                 <Text key={c} style={styles.item} testID={`stats-cat-${c}`}>
-                  {CATEGORY_LABEL[c]}: {stats.byCategory[c]}
+                  {categoryLabel(t, c)}: {stats.byCategory[c]}
                 </Text>
               ))}
-              {stats.totalGarments === 0 && <Text style={styles.item}>No items yet.</Text>}
+              {stats.totalGarments === 0 && <Text style={styles.item}>{t('stats.noItems')}</Text>}
             </Card>
 
-            <Text style={styles.groupTitle}>Most worn</Text>
+            <Text style={styles.groupTitle}>{t('stats.mostWorn')}</Text>
             {stats.mostWornGarments.length === 0 ? (
-              <Text style={styles.sectionHint}>No wears logged yet.</Text>
+              <Text style={styles.sectionHint}>{t('stats.noWears')}</Text>
             ) : (
               <Card style={styles.card}>
                 {stats.mostWornGarments.map((g) => (
@@ -120,9 +125,9 @@ export function StatsScreen({ navigation }: RootStackScreenProps<'Stats'>): Reac
               </Card>
             )}
 
-            <Text style={styles.groupTitle}>Least worn</Text>
+            <Text style={styles.groupTitle}>{t('stats.leastWorn')}</Text>
             {stats.leastWornGarments.length === 0 ? (
-              <Text style={styles.sectionHint}>Add items to see statistics.</Text>
+              <Text style={styles.sectionHint}>{t('stats.addItems')}</Text>
             ) : (
               <Card style={styles.card}>
                 {stats.leastWornGarments.map((g) => (
@@ -133,9 +138,9 @@ export function StatsScreen({ navigation }: RootStackScreenProps<'Stats'>): Reac
               </Card>
             )}
 
-            <Text style={styles.groupTitle}>Recently worn</Text>
+            <Text style={styles.groupTitle}>{t('stats.recentlyWorn')}</Text>
             {stats.mostRecentlyWorn.length === 0 ? (
-              <Text style={styles.sectionHint}>Mark an outfit or item as worn to see it here.</Text>
+              <Text style={styles.sectionHint}>{t('stats.recentlyHint')}</Text>
             ) : (
               <Card style={styles.card}>
                 {stats.mostRecentlyWorn.map((g) => (
@@ -146,9 +151,9 @@ export function StatsScreen({ navigation }: RootStackScreenProps<'Stats'>): Reac
               </Card>
             )}
 
-            <Text style={styles.groupTitle}>Unworn past your threshold</Text>
+            <Text style={styles.groupTitle}>{t('stats.unworn')}</Text>
             {stats.unusedGarments.length === 0 ? (
-              <Text style={styles.sectionHint}>All items are within your threshold.</Text>
+              <Text style={styles.sectionHint}>{t('stats.unwornNone')}</Text>
             ) : (
               <Card style={styles.card}>
                 {stats.unusedGarments.map((g) => (
@@ -159,12 +164,12 @@ export function StatsScreen({ navigation }: RootStackScreenProps<'Stats'>): Reac
               </Card>
             )}
 
-            <Text style={styles.groupTitle}>Most worn outfits</Text>
+            <Text style={styles.groupTitle}>{t('stats.mostWornOutfits')}</Text>
             {stats.mostWornOutfits.length === 0 ? (
               <EmptyState
                 icon={<HangerIcon size={40} color={theme.colors.onBgFaint} />}
-                title="No outfits"
-                message="Create your first outfit in Wardrobe."
+                title={t('stats.noOutfitsTitle')}
+                message={t('stats.noOutfitsMessage')}
                 testID="stats-empty-outfits"
               />
             ) : (

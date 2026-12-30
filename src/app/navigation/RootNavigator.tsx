@@ -8,11 +8,13 @@ import { OutfitEditorScreen } from '../../ui/screens/OutfitEditorScreen';
 import { PrivacyScreen } from '../../ui/screens/PrivacyScreen';
 import { StatsScreen } from '../../ui/screens/StatsScreen';
 import { ROUTES, type RootStackParamList } from './types';
+import { useI18n } from '../../ui/i18n/useI18n';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
 export function RootNavigator(): React.JSX.Element {
   const { theme } = useTheme();
+  const { t } = useI18n();
 
   return (
     <Stack.Navigator
@@ -28,27 +30,27 @@ export function RootNavigator(): React.JSX.Element {
       <Stack.Screen
         name={ROUTES.SETTINGS}
         component={SettingsScreen}
-        options={{ title: 'Settings', headerShown: false }}
+        options={{ title: t('common.settings'), headerShown: false }}
       />
       <Stack.Screen
         name={ROUTES.ADD_GARMENT}
         component={AddGarmentScreen}
-        options={{ title: 'Add item', headerShown: false }}
+        options={{ title: t('add.title'), headerShown: false }}
       />
       <Stack.Screen
         name={ROUTES.GARMENT_DETAIL}
         component={GarmentDetailScreen}
-        options={{ title: 'Item details', headerShown: false }}
+        options={{ title: t('detail.title'), headerShown: false }}
       />
       <Stack.Screen
         name={ROUTES.OUTFIT_EDITOR}
         component={OutfitEditorScreen}
-        options={{ title: 'New outfit', headerShown: false }}
+        options={{ title: t('outfit.newTitle'), headerShown: false }}
       />
       <Stack.Screen
         name={ROUTES.STATS}
         component={StatsScreen}
-        options={{ title: 'Wear statistics', headerShown: false }}
+        options={{ title: t('stats.title'), headerShown: false }}
       />
       <Stack.Screen
         name={ROUTES.PRIVACY}

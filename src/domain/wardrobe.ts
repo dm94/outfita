@@ -1,4 +1,5 @@
 import type { Garment, Outfit } from './types';
+import { t } from '../i18n';
 
 export function parsePrice(input: string): number | null | undefined {
   const text = input.trim();
@@ -8,7 +9,9 @@ export function parsePrice(input: string): number | null | undefined {
 }
 
 export function costPerWear(cents: number | null | undefined, count: number) {
-  return cents != null && count > 0 ? (cents / 100 / count).toFixed(2) + ' €/wear' : null;
+  return cents != null && count > 0
+    ? t('detail.costPerWear', { amount: (cents / 100 / count).toFixed(2) })
+    : null;
 }
 
 export function similarNames(

@@ -1,4 +1,5 @@
 import type { AiOutfitSuggestion } from './types';
+import { getActiveLanguage, t } from '../i18n';
 import {
   type VisionSettings,
   type FetchLike,
@@ -32,7 +33,9 @@ export function serializeCompactGarments(garments: readonly CompactGarment[]): s
 
 export function buildAiRecPrompt(compactJson: string, temperatureC: number): string {
   return [
-    'You are a stylist. Use the eligible items and temperature below to suggest outfits in English.',
+    `You are a stylist. Use the eligible items and temperature below to suggest outfits in ${
+      getActiveLanguage() === 'es' ? 'Spanish' : 'English'
+    }.`,
     `Current temperature: ${temperatureC.toFixed(1)} °C.`,
     `Eligible items (JSON): ${compactJson}`,
     'Return only valid JSON with this exact structure:',
@@ -54,12 +57,12 @@ export function parseAiSuggestions(content: string): readonly AiOutfitSuggestion
   try {
     parsed = JSON.parse(extractJsonCandidate(stripMarkdownFences(content)));
   } catch {
-    throw new Error('The model did not return valid suggestions in JSON.');
+    throw new Error(t('ai.error.badSuggestions'));
   }
   const root = isRecord(parsed) ? parsed : null;
   const list = root !== null && Array.isArray(root.suggestions) ? root.suggestions : null;
   if (list === null) {
-    throw new Error('The response is missing the "suggestions" field.');
+    throw new Error(t('ai.error.missingSuggestions'));
   }
 
   const out: AiOutfitSuggestion[] = [];
@@ -80,7 +83,7 @@ export function parseAiSuggestions(content: string): readonly AiOutfitSuggestion
   }
 
   if (out.length === 0) {
-    throw new Error('The model did not return any usable suggestions.');
+    throw new Error(t('ai.error.noUsable'));
   }
   return out;
 }
@@ -95,10 +98,10 @@ export async function fetchAiOutfitSuggestions(
   } = {},
 ): Promise<readonly AiOutfitSuggestion[]> {
   if (!isAiRecommenderConfigured(settings)) {
-    throw new Error('Add your API key in Settings to use AI suggestions.');
+    throw new Error(t('ai.error.apiKey'));
   }
   if (garments.length === 0) {
-    throw new Error('No items match this temperature. Add more items to your wardrobe.');
+    throw new Error(t('ai.error.noItems'));
   }
 
   const doFetch = dependencies.fetchImpl ?? fetch;
@@ -131,20 +134,20 @@ export async function fetchAiOutfitSuggestions(
       signal: controller.signal,
     });
   } catch {
-    throw new Error('The AI service could not be reached. Check the connection and try again.');
+    throw new Error(t('ai.error.unreachable'));
   } finally {
     clearTimeout(timer);
   }
 
   if (!response.ok) {
-    throw new Error(`The AI service returned HTTP ${response.status}.`);
+    throw new Error(t('ai.error.http', { status: response.status }));
   }
 
   let outer: unknown;
   try {
     outer = JSON.parse(await response.text());
   } catch {
-    throw new Error('The AI response was not valid JSON.');
+    throw new Error(t('ai.error.invalidJson'));
   }
   if (
     !isRecord(outer) ||
@@ -153,7 +156,7 @@ export async function fetchAiOutfitSuggestions(
     !isRecord(outer.choices[0]) ||
     !isRecord((outer.choices[0] as Record<string, unknown>).message)
   ) {
-    throw new Error('Unexpected AI response format.');
+    throw new Error(t('ai.error.format'));
   }
   const message = ((outer.choices[0] as Record<string, unknown>).message ?? {}) as Record<
     string,
@@ -161,7 +164,7 @@ export async function fetchAiOutfitSuggestions(
   >;
   const content = message.content;
   if (typeof content !== 'string' || content.trim().length === 0) {
-    throw new Error('The model returned no content.');
+    throw new Error(t('ai.error.noContent'));
   }
 
   return parseAiSuggestions(content);

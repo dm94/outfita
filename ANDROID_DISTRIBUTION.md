@@ -16,8 +16,10 @@ Outfita uses the signed APK from [GitHub Releases](https://github.com/dm94/outfi
 ## Uptodown
 
 - [x] Verify the signed APK and prepare the English listing, screenshots and icon.
-- [ ] Sign into the [developer console](https://www.uptodown.dev/) with the publisher's account and confirm the organization.
-- [ ] Check for an existing listing for com.outfita. Claim ownership if needed. Otherwise submit the signed APK and listing for review.
+- [x] Sign into the [developer console](https://www.uptodown.dev/) and create the draft for `com.outfita`.
+- [x] Import the v1.9 APK from GitHub Releases and match its SHA-256, version code and architectures against the release.
+- [x] Upload seven English screenshots and the 1024 × 500 feature image. Save the English description and release notes.
+- [ ] Save the publisher information and submit the app for review. Uptodown requires an age rating even when the form initially displays “None”.
 - [ ] Verify the approved listing and install its APK over a previous release on a test device. Add a public link only after approval.
 
 ## Verification and maintenance
@@ -39,7 +41,9 @@ Use the [signed release APK](https://github.com/dm94/outfita/releases/download/v
 | Package       | com.outfita                                                                               |
 | Version       | 1.9 (4), final                                                                            |
 | Architectures | arm64-v8a and x86_64                                                                      |
-| Category      | Lifestyle, or the closest wardrobe or personal organization category                      |
+| Developer     | Deeme                                                                                     |
+| Category      | Lifestyle / Design and Fashion                                                            |
+| Availability  | Worldwide                                                                                 |
 | Language      | English                                                                                   |
 | Pricing       | Free, no ads, subscription or in-app purchases. Optional providers may charge separately. |
 | License       | No open-source license assigned. Leave the default proprietary classification.            |

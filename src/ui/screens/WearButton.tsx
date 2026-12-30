@@ -4,6 +4,7 @@ import { Button, BottomSheet } from '../components';
 import { useTheme } from '../theme/useTheme';
 import { wornToday } from '../../domain/wardrobe';
 import type { Garment, Outfit } from '../../domain/types';
+import { useI18n } from '../i18n/useI18n';
 
 interface Props {
   items: readonly Garment[];
@@ -16,6 +17,7 @@ interface Props {
 
 export function WearButton({ items, outfit, label, disabled, onWear, testID }: Props) {
   const { theme } = useTheme();
+  const { t } = useI18n();
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
   const now = Date.now();
@@ -36,7 +38,7 @@ export function WearButton({ items, outfit, label, disabled, onWear, testID }: P
     <>
       <Button
         variant="secondary"
-        label={repeated ? 'Log another wear today' : label}
+        label={repeated ? t('wear.anotherToday') : label}
         disabled={disabled || pending}
         testID={testID}
         onPress={() => {
@@ -50,22 +52,24 @@ export function WearButton({ items, outfit, label, disabled, onWear, testID }: P
         <BottomSheet
           visible
           onClose={() => setConfirming(false)}
-          title={repeated ? 'Log another wear?' : 'Items already worn today'}>
+          title={repeated ? t('wear.anotherTitle') : t('wear.alreadyTitle')}>
           <View style={{ paddingHorizontal: theme.spacing[4], gap: 12 }}>
             <Text style={{ color: theme.colors.onBg }}>
-              {outfit && repeated ? 'You already wore “' + outfit.name + '” today. ' : null}
-              {items.length === 1 && !outfit
-                ? 'This will save your changes and log one more wear for this item.'
-                : 'Each item will get one more wear, including items you already wore today.'}
+              {outfit && repeated ? t('wear.alreadyWore', { name: outfit.name }) : null}
+              {items.length === 1 && !outfit ? t('wear.singleHint') : t('wear.multiHint')}
             </Text>
             <Button
-              label={repeated ? 'Log another wear' : 'Log wear'}
+              label={repeated ? t('wear.another') : t('wear.log')}
               onPress={() => {
                 void save();
               }}
               disabled={disabled || pending}
             />
-            <Button label="Cancel" variant="ghost" onPress={() => setConfirming(false)} />
+            <Button
+              label={t('common.cancel')}
+              variant="ghost"
+              onPress={() => setConfirming(false)}
+            />
           </View>
         </BottomSheet>
       )}

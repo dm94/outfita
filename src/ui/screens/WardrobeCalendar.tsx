@@ -6,6 +6,7 @@ import { eligibleGarments } from '../../domain/recommendation';
 import { weeklyForecast } from '../../services/weeklyForecast';
 import { useTheme } from '../theme/useTheme';
 import { BottomSheet, Button, Card, Chip } from '../components';
+import { useI18n } from '../i18n/useI18n';
 
 interface Props {
   garments: readonly Garment[];
@@ -19,6 +20,7 @@ export function WardrobeCalendar({ garments, outfits, settings, save, undo }: Pr
   const {
     theme: { colors },
   } = useTheme();
+  const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
   const [selected, select] = useState(new Date());
   const [forecast, setForecast] = useState<Record<string, number>>({});
@@ -54,7 +56,7 @@ export function WardrobeCalendar({ garments, outfits, settings, save, undo }: Pr
     try {
       await save(togglePlan(outfit, key));
     } catch {
-      setError('Could not update your calendar.');
+      setError(t('calendar.error.update'));
     } finally {
       setBusy(false);
     }
@@ -63,7 +65,7 @@ export function WardrobeCalendar({ garments, outfits, settings, save, undo }: Pr
     <View style={{ gap: 10 }}>
       <Button
         variant="secondary"
-        label={open ? 'Close calendar' : 'Weekly plan and wear history'}
+        label={open ? t('calendar.close') : t('calendar.open')}
         onPress={() => {
           select(new Date());
           setOpen(!open);
@@ -73,7 +75,7 @@ export function WardrobeCalendar({ garments, outfits, settings, save, undo }: Pr
         <Card>
           <View style={{ gap: 12 }}>
             <Text style={{ color: colors.onBg, fontSize: 18, fontWeight: '700' }}>
-              Next seven days
+              {t('calendar.nextDays')}
             </Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {weekFrom(new Date()).map((day) => {
@@ -83,7 +85,7 @@ export function WardrobeCalendar({ garments, outfits, settings, save, undo }: Pr
                   <Chip
                     key={id}
                     label={
-                      day.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' }) +
+                      day.toLocaleDateString(locale, { weekday: 'short', day: 'numeric' }) +
                       (planned ? ' ✓' : '')
                     }
                     variant={key === id ? 'selected' : 'default'}
@@ -95,15 +97,15 @@ export function WardrobeCalendar({ garments, outfits, settings, save, undo }: Pr
             <Text style={{ color: colors.onBgMuted }}>
               {temp === undefined
                 ? latitude === null || longitude === null
-                  ? 'Set your location in Settings to see the forecast.'
-                  : 'Forecast unavailable'
-                : 'Forecast high of ' + Math.round(temp) + ' °C · Open-Meteo'}
+                  ? t('calendar.forecast.setLocation')
+                  : t('calendar.forecast.unavailable')
+                : t('calendar.forecast.high', { temp: Math.round(temp) })}
             </Text>
             <Text style={{ color: colors.onBg }}>
-              Select outfits for {selected.toLocaleDateString('en-GB')}. Tap again to remove them.
+              {t('calendar.selectFor', { date: selected.toLocaleDateString(locale) })}
             </Text>
             {outfits.length === 0 && (
-              <Text style={{ color: colors.onBgMuted }}>Save an outfit to start planning.</Text>
+              <Text style={{ color: colors.onBgMuted }}>{t('calendar.emptyOutfits')}</Text>
             )}
             {outfits.map((o) => {
               const planned = o.plannedDates?.includes(key);
@@ -118,12 +120,12 @@ export function WardrobeCalendar({ garments, outfits, settings, save, undo }: Pr
                     (planned ? '✓ ' : '') +
                     o.name +
                     (!ready
-                      ? ' · Items unavailable'
+                      ? ' · ' + t('calendar.unavailable')
                       : temp === undefined
                       ? ''
                       : fits
-                      ? ' · Suitable'
-                      : ' · Check warmth')
+                      ? ' · ' + t('calendar.suitable')
+                      : ' · ' + t('calendar.checkWarmth'))
                   }
                   onPress={() => {
                     void toggle(o);
@@ -133,24 +135,24 @@ export function WardrobeCalendar({ garments, outfits, settings, save, undo }: Pr
             })}
             {!!error && <Text style={{ color: colors.danger }}>{error}</Text>}
             <Text style={{ color: colors.onBg, fontSize: 18, fontWeight: '700' }}>
-              Wear history
+              {t('calendar.wearHistory')}
             </Text>
             {latest && (
               <Button
                 variant="ghost"
-                label="Undo last wear"
+                label={t('calendar.undoLast')}
                 disabled={busy}
                 onPress={() => setPending(latest)}
               />
             )}
             {pending && (
-              <BottomSheet visible title="Undo the last wear?" onClose={() => setPending(null)}>
+              <BottomSheet visible title={t('calendar.undoTitle')} onClose={() => setPending(null)}>
                 <View style={{ paddingHorizontal: 16, gap: 12 }}>
                   <Text style={{ color: colors.onBg }} numberOfLines={5}>
-                    {new Date(pending.time).toLocaleString('en-GB')} · {pending.names.join(' · ')}
+                    {new Date(pending.time).toLocaleString(locale)} · {pending.names.join(' · ')}
                   </Text>
                   <Button
-                    label="Undo"
+                    label={t('calendar.undo')}
                     variant="destructive"
                     onPress={async () => {
                       setBusy(true);
@@ -159,18 +161,22 @@ export function WardrobeCalendar({ garments, outfits, settings, save, undo }: Pr
                       try {
                         await undo(pending.time);
                       } catch {
-                        setError('Could not undo this wear. Check your history.');
+                        setError(t('calendar.error.undo'));
                       } finally {
                         setBusy(false);
                       }
                     }}
                   />
-                  <Button label="Cancel" variant="ghost" onPress={() => setPending(null)} />
+                  <Button
+                    label={t('common.cancel')}
+                    variant="ghost"
+                    onPress={() => setPending(null)}
+                  />
                 </View>
               </BottomSheet>
             )}
             {history.size === 0 && (
-              <Text style={{ color: colors.onBgMuted }}>Your wear history will appear here.</Text>
+              <Text style={{ color: colors.onBgMuted }}>{t('calendar.historyEmpty')}</Text>
             )}
             {Array.from(history.keys())
               .sort()

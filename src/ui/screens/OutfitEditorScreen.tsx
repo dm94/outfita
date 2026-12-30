@@ -6,14 +6,16 @@ import { useTheme } from '../theme/useTheme';
 import type { Theme } from '../theme/tokens';
 import { BottomSheet, Button, Card, Header, TextInput } from '../components';
 import { HeartIcon } from '../components/icons';
-import { CATEGORY_LABEL } from './labels';
+import { categoryLabel } from './labels';
 import type { RootStackScreenProps } from '../../app/navigation/types';
+import { useI18n } from '../i18n/useI18n';
 
 export function OutfitEditorScreen({
   navigation,
   route,
 }: RootStackScreenProps<'OutfitEditor'>): React.JSX.Element {
   const { theme } = useTheme();
+  const { t } = useI18n();
   const styles = makeStyles(theme);
 
   const [garments, setGarments] = useState<readonly Garment[]>([]);
@@ -91,7 +93,7 @@ export function OutfitEditorScreen({
         return;
       await repositories.outfitRepository.save(candidate);
     } catch {
-      setWriteError('Could not save the outfit.');
+      setWriteError(t('outfit.error.save'));
       return;
     } finally {
       setSaving(false);
@@ -105,7 +107,7 @@ export function OutfitEditorScreen({
     try {
       await repositories.outfitRepository.remove(editing.id);
     } catch {
-      setWriteError('Could not delete the outfit.');
+      setWriteError(t('outfit.error.delete'));
       return;
     } finally {
       setDeleting(false);
@@ -116,7 +118,7 @@ export function OutfitEditorScreen({
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.bg }]}>
       <Header
-        title={isEditing ? 'Edit outfit' : 'New outfit'}
+        title={isEditing ? t('outfit.editTitle') : t('outfit.newTitle')}
         showBack={true}
         onBack={() => {
           navigation.goBack();
@@ -124,10 +126,10 @@ export function OutfitEditorScreen({
       />
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <TextInput
-          label="Outfit name"
+          label={t('outfit.name')}
           value={name}
           onChangeText={setName}
-          placeholder="Office outfit"
+          placeholder={t('outfit.namePlaceholder')}
           error={nameIssue}
         />
 
@@ -136,25 +138,25 @@ export function OutfitEditorScreen({
           onPress={() => {
             setFavorite((f) => !f);
           }}
-          accessibilityLabel="Mark as favorite">
+          accessibilityLabel={t('outfit.markFavorite')}>
           <View style={styles.favoriteRow}>
             <HeartIcon size={22} color={favorite ? theme.colors.accent : theme.colors.outline} />
-            <Text style={[styles.favoriteText, { color: theme.colors.onBg }]}>Favorite outfit</Text>
+            <Text style={[styles.favoriteText, { color: theme.colors.onBg }]}>
+              {t('outfit.favorite')}
+            </Text>
             <Text style={[styles.favoriteState, { color: theme.colors.onBgFaint }]}>
-              {favorite ? 'Yes' : 'No'}
+              {favorite ? t('common.yes') : t('common.no')}
             </Text>
           </View>
         </Card>
 
-        <Text style={styles.section}>Items</Text>
+        <Text style={styles.section}>{t('outfit.items')}</Text>
         {missing > 0 && (
-          <Text style={{ color: theme.colors.onBgMuted }}>
-            Some items have been deleted. Saving will keep only the items selected below.
-          </Text>
+          <Text style={{ color: theme.colors.onBgMuted }}>{t('outfit.missingItems')}</Text>
         )}
         {garments.length === 0 ? (
           <Text style={[styles.hint, { color: theme.colors.onBgFaint }]}>
-            Add items to your wardrobe first.
+            {t('outfit.noItems')}
           </Text>
         ) : (
           <View style={styles.list}>
@@ -168,14 +170,18 @@ export function OutfitEditorScreen({
                   onPress={() => {
                     toggle(g.id);
                   }}
-                  accessibilityLabel={`${selected ? 'Remove' : 'Select'} ${g.name}`}
+                  accessibilityLabel={
+                    selected
+                      ? t('outfit.removeA11y', { name: g.name })
+                      : t('outfit.selectA11y', { name: g.name })
+                  }
                   style={styles.pickCard}>
                   <View style={styles.pickRow}>
                     <Image source={{ uri: g.imageUri }} style={styles.thumb} />
                     <View style={styles.pickText}>
                       <Text style={[styles.pickName, { color: theme.colors.onBg }]}>{g.name}</Text>
                       <Text style={[styles.pickMeta, { color: theme.colors.onBgFaint }]}>
-                        {CATEGORY_LABEL[g.category]}
+                        {categoryLabel(t, g.category)}
                       </Text>
                     </View>
                     <View
@@ -200,7 +206,9 @@ export function OutfitEditorScreen({
         {!!writeError && <Text style={{ color: theme.colors.danger }}>{writeError}</Text>}
         <View style={styles.footer}>
           <Button
-            label={saving ? 'Saving…' : isEditing ? 'Save changes' : 'Save outfit'}
+            label={
+              saving ? t('common.saving') : isEditing ? t('common.saveChanges') : t('outfit.save')
+            }
             onPress={() => {
               void onSave();
             }}
@@ -209,7 +217,7 @@ export function OutfitEditorScreen({
           />
           {isEditing && (
             <Button
-              label={deleting ? 'Deleting…' : 'Delete outfit'}
+              label={deleting ? t('outfit.deleting') : t('outfit.delete')}
               variant="destructive"
               disabled={saving || deleting}
               onPress={() => setConfirming(true)}
@@ -218,19 +226,22 @@ export function OutfitEditorScreen({
           )}
         </View>
       </ScrollView>
-      <BottomSheet visible={confirming} onClose={() => setConfirming(false)} title="Delete outfit">
+      <BottomSheet
+        visible={confirming}
+        onClose={() => setConfirming(false)}
+        title={t('outfit.delete')}>
         <Text style={{ color: theme.colors.onBg }}>
-          Remove “{editing?.name}” from your wardrobe?
+          {t('outfit.deleteConfirm', { name: editing?.name ?? '' })}
         </Text>
         <Button
-          label="Delete"
+          label={t('common.delete')}
           variant="destructive"
           onPress={() => {
             setConfirming(false);
             void onDelete();
           }}
         />
-        <Button label="Cancel" variant="ghost" onPress={() => setConfirming(false)} />
+        <Button label={t('common.cancel')} variant="ghost" onPress={() => setConfirming(false)} />
       </BottomSheet>
     </View>
   );

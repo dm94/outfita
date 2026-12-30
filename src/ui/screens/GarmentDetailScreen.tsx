@@ -15,15 +15,15 @@ import { useTheme } from '../theme/useTheme';
 import type { Theme } from '../theme/tokens';
 import { BottomSheet, Button, Card, Chip, Header, TextInput, Toast } from '../components';
 import {
-  CATEGORY_LABEL,
-  CATEGORY_OPTIONS,
-  COLOR_LABEL,
-  COLOR_OPTIONS,
-  WARMTH_LABEL,
-  WARMTH_OPTIONS,
+  categoryLabel,
+  categoryOptions,
+  colorOptions,
+  warmthLabel,
+  warmthOptions,
   colorsLabel,
 } from './labels';
 import type { RootStackScreenProps } from '../../app/navigation/types';
+import { useI18n } from '../i18n/useI18n';
 
 interface DetailForm {
   readonly name: string;
@@ -41,6 +41,7 @@ export function GarmentDetailScreen({
   navigation,
 }: RootStackScreenProps<'GarmentDetail'>): React.JSX.Element {
   const { theme } = useTheme();
+  const { t, locale } = useI18n();
   const styles = makeStyles(theme);
   const { garmentId } = route.params;
 
@@ -53,7 +54,7 @@ export function GarmentDetailScreen({
   const [confirming, setConfirming] = useState(false);
   const [writeError, setWriteError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; error: boolean } | null>(null);
 
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
@@ -95,8 +96,8 @@ export function GarmentDetailScreen({
   const parseTags = (): readonly string[] =>
     tagsText
       .split(',')
-      .map((t) => t.trim())
-      .filter((t) => t.length > 0);
+      .map((tag) => tag.trim())
+      .filter((tag) => tag.length > 0);
 
   const edited: Garment = {
     ...garment,
@@ -112,8 +113,8 @@ export function GarmentDetailScreen({
   const validation = validateGarment(edited);
   const canSave = validation.valid && priceCents !== undefined && !saving;
 
-  const flash = (message: string): void => {
-    setToast(message);
+  const flash = (message: string, error = false): void => {
+    setToast({ message, error });
     if (toastTimer.current !== null) clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(null), 2200);
   };
@@ -127,12 +128,12 @@ export function GarmentDetailScreen({
       await repositories.garmentRepository.save(edited);
       setGarment(edited);
     } catch {
-      flash('Could not save this item');
+      flash(t('detail.error.save'), true);
       return;
     } finally {
       setSaving(false);
     }
-    flash('Changes saved');
+    flash(t('detail.saved'));
   };
 
   const onMarkWorn = async (): Promise<void> => {
@@ -142,9 +143,9 @@ export function GarmentDetailScreen({
       const worn = markGarmentWorn(edited, Date.now());
       await repositories.garmentRepository.save(worn);
       setGarment(worn);
-      flash('Wear logged');
+      flash(t('detail.wearLogged'));
     } catch {
-      flash('Could not log wear');
+      flash(t('detail.error.logWear'), true);
     } finally {
       setSaving(false);
     }
@@ -155,7 +156,7 @@ export function GarmentDetailScreen({
     try {
       await repositories.garmentRepository.remove(garment.id);
     } catch {
-      setWriteError('Could not delete this item.');
+      setWriteError(t('detail.error.delete'));
       return;
     } finally {
       setSaving(false);
@@ -178,25 +179,24 @@ export function GarmentDetailScreen({
           <Image resizeMode="contain" source={{ uri: garment.imageUri }} style={styles.image} />
         </View>
         <Text style={[styles.meta, { color: theme.colors.onBgFaint }]}>
-          {CATEGORY_LABEL[garment.category]} · {colorsLabel(garment.colors)} ·{' '}
-          {WARMTH_LABEL[garment.warmth]} · {garment.wearCount} wear
-          {garment.wearCount === 1 ? '' : 's'}
+          {categoryLabel(t, garment.category)} · {colorsLabel(t, garment.colors)} ·{' '}
+          {warmthLabel(t, garment.warmth)} · {t('common.wears', { count: garment.wearCount })}
         </Text>
 
         <TextInput
-          label="Name"
+          label={t('common.name')}
           value={form.name}
           onChangeText={(name) => {
             patch({ name });
           }}
         />
 
-        <Text style={styles.section}>Category</Text>
+        <Text style={styles.section}>{t('common.category')}</Text>
         <View style={styles.chipRow}>
-          {CATEGORY_OPTIONS.map((option) => (
+          {categoryOptions(t).map((option) => (
             <Chip
               key={option.value}
-              label={CATEGORY_LABEL[option.value]}
+              label={option.label}
               variant={form.category === option.value ? 'selected' : 'default'}
               onPress={() => {
                 patch({ category: option.value });
@@ -205,12 +205,12 @@ export function GarmentDetailScreen({
           ))}
         </View>
 
-        <Text style={styles.section}>Colors</Text>
+        <Text style={styles.section}>{t('common.colors')}</Text>
         <View style={styles.chipRow}>
-          {COLOR_OPTIONS.map((option) => (
+          {colorOptions(t).map((option) => (
             <Chip
               key={option.value}
-              label={COLOR_LABEL[option.value]}
+              label={option.label}
               variant={form.colors.includes(option.value) ? 'selected' : 'default'}
               onPress={() => {
                 const has = form.colors.includes(option.value);
@@ -224,9 +224,9 @@ export function GarmentDetailScreen({
           ))}
         </View>
 
-        <Text style={styles.section}>Warmth</Text>
+        <Text style={styles.section}>{t('common.warmth')}</Text>
         <View style={styles.chipRow}>
-          {WARMTH_OPTIONS.map((option) => (
+          {warmthOptions(t).map((option) => (
             <Chip
               key={option.value}
               label={option.label}
@@ -239,18 +239,18 @@ export function GarmentDetailScreen({
         </View>
 
         <TextInput
-          label="Style tags (comma-separated)"
+          label={t('detail.tags')}
           value={tagsText}
           onChangeText={setTagsText}
-          placeholder="casual, work, summer"
+          placeholder={t('detail.tagsPlaceholder')}
         />
 
         <TextInput
-          label="Purchase price (€) · optional"
+          label={t('add.price')}
           type="numeric"
           value={price}
           onChangeText={setPrice}
-          error={priceCents === undefined ? 'Invalid price' : undefined}
+          error={priceCents === undefined ? t('detail.invalidPrice') : undefined}
         />
         {costPerWear(priceCents, garment.wearCount) && (
           <Text style={{ color: theme.colors.onBg }}>
@@ -258,14 +258,16 @@ export function GarmentDetailScreen({
           </Text>
         )}
         <Chip
-          label={laundry ? 'In laundry · Mark as available' : 'Available · Move to laundry'}
+          label={laundry ? t('detail.inLaundryChip') : t('detail.availableChip')}
           variant={laundry ? 'selected' : 'default'}
           onPress={() => setLaundry(!laundry)}
         />
         {garment.lastWornAt !== null && (
           <Card>
             <Text style={[styles.meta, { color: theme.colors.onBgMuted }]}>
-              Last worn: {new Date(garment.lastWornAt).toLocaleDateString('en-GB')}
+              {t('detail.lastWorn', {
+                date: new Date(garment.lastWornAt).toLocaleDateString(locale),
+              })}
             </Text>
           </Card>
         )}
@@ -274,13 +276,13 @@ export function GarmentDetailScreen({
         <View style={styles.footer}>
           <WearButton
             items={[garment]}
-            label="Save and mark as worn today"
+            label={t('detail.wearToday')}
             disabled={!canSave || laundry}
             onWear={onMarkWorn}
             testID="garment-detail-wear"
           />
           <Button
-            label={saving ? 'Saving…' : 'Save changes'}
+            label={saving ? t('common.saving') : t('common.saveChanges')}
             onPress={() => {
               void onSave();
             }}
@@ -289,7 +291,7 @@ export function GarmentDetailScreen({
           />
           <Button
             disabled={saving}
-            label="Delete item"
+            label={t('detail.delete')}
             variant="destructive"
             onPress={() => {
               setConfirming(true);
@@ -298,24 +300,27 @@ export function GarmentDetailScreen({
           />
         </View>
       </ScrollView>
-      <BottomSheet visible={confirming} onClose={() => setConfirming(false)} title="Delete item">
+      <BottomSheet
+        visible={confirming}
+        onClose={() => setConfirming(false)}
+        title={t('detail.delete')}>
         <Text style={{ color: theme.colors.onBg }}>
-          Remove “{garment.name}” from your wardrobe?
+          {t('detail.deleteConfirm', { name: garment.name })}
         </Text>
         <Button
-          label="Delete"
+          label={t('common.delete')}
           variant="destructive"
           onPress={() => {
             setConfirming(false);
             void onDelete();
           }}
         />
-        <Button label="Cancel" variant="ghost" onPress={() => setConfirming(false)} />
+        <Button label={t('common.cancel')} variant="ghost" onPress={() => setConfirming(false)} />
       </BottomSheet>
       <Toast
         visible={toast !== null}
-        message={toast ?? ''}
-        variant={toast?.startsWith('Could not') ? 'error' : 'success'}
+        message={toast?.message ?? ''}
+        variant={toast?.error ? 'error' : 'success'}
       />
     </View>
   );
