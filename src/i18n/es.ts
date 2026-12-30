@@ -110,6 +110,9 @@ export const es: Record<TranslationKey, string> = {
   'settings.importSummary': 'Esta copia contiene {garments} y {outfits}.',
   'settings.replaceConfirm': 'Esto reemplazará tus prendas y conjuntos actuales. ¿Continuar?',
   'settings.replace': 'Reemplazar',
+  'settings.restoreConfirm':
+    '¿Restaurar esta versión? Tus prendas y conjuntos actuales se reemplazarán.',
+  'settings.restoreAction': 'Restaurar',
   'settings.error.deleteAll': 'No se pudieron borrar todos los datos locales. Inténtalo de nuevo.',
   'settings.saved': 'Ajustes guardados',
   'settings.error.save': 'No se pudieron guardar los ajustes.',
@@ -228,6 +231,7 @@ export const es: Record<TranslationKey, string> = {
 
   'stats.title': 'Estadísticas de uso',
   'stats.neverWorn': 'Nunca usada',
+  'stats.neverWornInline': 'nunca usado',
   'stats.today': 'hoy',
   'stats.yesterday': 'ayer',
   'stats.daysAgo': 'hace {days} días',

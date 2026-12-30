@@ -64,7 +64,9 @@ export function Chip({
       <View style={styles.row}>
         {isSelected && <CheckIcon size={13} color={textColor} />}
         {swatch !== undefined && (
-          <View style={[styles.swatch, { backgroundColor: swatch, borderColor: theme.colors.outline }]} />
+          <View
+            style={[styles.swatch, { backgroundColor: swatch, borderColor: theme.colors.outline }]}
+          />
         )}
         <Text style={[styles.label, { color: textColor }]}>{label}</Text>
         {dot !== undefined && <View style={[styles.dot, { backgroundColor: dot }]} />}

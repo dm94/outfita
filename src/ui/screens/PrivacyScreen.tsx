@@ -17,7 +17,10 @@ export function PrivacyScreen({ navigation }: RootStackScreenProps<'Privacy'>) {
   return (
     <View style={styles.root}>
       <Header title={policy.title} showBack onBack={() => navigation.goBack()} />
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.body} testID="privacy-content">
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.body}
+        testID="privacy-content">
         {policy.sections.map(([title, text]) => (
           <View key={title} style={styles.section}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>
@@ -48,7 +51,11 @@ export function PrivacyScreen({ navigation }: RootStackScreenProps<'Privacy'>) {
         )}
       </ScrollView>
       <View style={styles.footer}>
-        <Button label={t('common.close')} onPress={() => navigation.goBack()} testID="privacy-close" />
+        <Button
+          label={t('common.close')}
+          onPress={() => navigation.goBack()}
+          testID="privacy-close"
+        />
       </View>
     </View>
   );

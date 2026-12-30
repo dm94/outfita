@@ -27,6 +27,11 @@ function formatCoordinate(value: number): string {
   return String(Number(value.toFixed(2)));
 }
 
+export function backupFileName(date: Date): string {
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  return `outfita-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.json`;
+}
+
 export function SettingsScreen({
   navigation,
 }: RootStackScreenProps<'Settings'>): React.JSX.Element {
@@ -175,7 +180,7 @@ export function SettingsScreen({
     setBackingUp(true);
     try {
       const json = JSON.stringify(await repositories.backups.exportBackup());
-      await exportBackup(json, `outfita-backup-${Date.now()}.json`);
+      await exportBackup(json, backupFileName(new Date()));
     } catch (err) {
       setToast(t('settings.error.export', { message: (err as Error).message }));
     } finally {
@@ -520,16 +525,19 @@ export function SettingsScreen({
         visible={pending !== null}
         onClose={() => setPending(null)}>
         <Text style={styles.groupHint}>
-          {pending && typeof pending !== 'number'
+          {typeof pending === 'number'
+            ? t('settings.restoreConfirm')
+            : pending
             ? t('settings.importSummary', {
                 garments: t('common.items', { count: pending.garments.length }),
                 outfits: t('common.outfits', { count: pending.outfits.length }),
-              }) + ' '
-            : null}
-          {t('settings.replaceConfirm')}
+              }) +
+              ' ' +
+              t('settings.replaceConfirm')
+            : t('settings.replaceConfirm')}
         </Text>
         <Button
-          label={t('settings.replace')}
+          label={typeof pending === 'number' ? t('settings.restoreAction') : t('settings.replace')}
           onPress={() => {
             setPending(null);
             if (typeof pending === 'number') return recover(pending);

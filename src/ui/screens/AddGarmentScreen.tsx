@@ -57,6 +57,7 @@ export function AddGarmentScreen({
   const similar = similarNames(inventory, form);
   const [picking, setPicking] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [touched, setTouched] = useState({ photo: false, name: false, colors: false });
 
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [confirmAi, setConfirmAi] = useState(false);
@@ -94,6 +95,7 @@ export function AddGarmentScreen({
   const canSave = validation.valid && priceCents !== undefined && !saving && !picking && !aiLoading;
 
   const toggleColor = (color: GarmentColor): void => {
+    setTouched((state) => ({ ...state, colors: true }));
     setForm((f) => ({
       ...f,
       colors: f.colors.includes(color) ? f.colors.filter((c) => c !== color) : [...f.colors, color],
@@ -116,6 +118,7 @@ export function AddGarmentScreen({
 
   const onPickPhoto = async (): Promise<void> => {
     if (picking) return;
+    setTouched((state) => ({ ...state, photo: true }));
     setPicking(true);
     setPickError('');
     setSaveError('');
@@ -175,7 +178,9 @@ export function AddGarmentScreen({
     navigation.goBack();
   };
 
-  const photoError = pickError || validation.issues.find((i) => i.field === 'imageUri')?.message;
+  const photoError =
+    pickError ||
+    (touched.photo ? validation.issues.find((i) => i.field === 'imageUri')?.message : undefined);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.bg }]}>
@@ -233,10 +238,13 @@ export function AddGarmentScreen({
           label={t('common.name')}
           value={form.name}
           onChangeText={(name) => {
+            setTouched((state) => ({ ...state, name: true }));
             setForm((f) => ({ ...f, name }));
           }}
           placeholder={t('add.namePlaceholder')}
-          error={validation.issues.find((i) => i.field === 'name')?.message}
+          error={
+            touched.name ? validation.issues.find((i) => i.field === 'name')?.message : undefined
+          }
         />
 
         <Text style={styles.section}>{t('add.tags')}</Text>
@@ -302,7 +310,7 @@ export function AddGarmentScreen({
             />
           ))}
         </View>
-        {validation.issues.find((i) => i.field === 'colors') !== undefined && (
+        {touched.colors && validation.issues.find((i) => i.field === 'colors') !== undefined && (
           <Text style={[styles.error, { color: theme.colors.danger }]}>
             {t('validation.colors')}
           </Text>

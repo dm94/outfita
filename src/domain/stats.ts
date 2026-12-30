@@ -83,8 +83,8 @@ export function computeWardrobeStats(input: StatsInput): WardrobeStats {
 
   const mostWornOutfits = [...outfits]
     .sort((a, b) => {
-      if (a.favorite !== b.favorite) return a.favorite ? -1 : 1;
       if (b.wearCount !== a.wearCount) return b.wearCount - a.wearCount;
+      if (a.favorite !== b.favorite) return a.favorite ? -1 : 1;
       return (b.lastWornAt ?? 0) - (a.lastWornAt ?? 0);
     })
     .slice(0, TOP_N);

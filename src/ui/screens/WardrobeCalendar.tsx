@@ -16,9 +16,10 @@ interface Props {
   settings: AppSettings;
   undo: (time: number) => Promise<void>;
   save: (outfit: Outfit) => Promise<void>;
+  onExpanded?: () => void;
 }
 
-export function WardrobeCalendar({ garments, outfits, settings, save, undo }: Props) {
+export function WardrobeCalendar({ garments, outfits, settings, save, undo, onExpanded }: Props) {
   const { theme } = useTheme();
   const { colors } = theme;
   const styles = makeStyles(theme);
@@ -43,6 +44,7 @@ export function WardrobeCalendar({ garments, outfits, settings, save, undo }: Pr
       active = false;
     };
   }, [open, latitude, longitude]);
+  const expanding = React.useRef(false);
   const history = useMemo(() => usageCalendar([...outfits, ...garments]), [outfits, garments]);
   const key = dateKey(selected);
   const temp = forecast[key];
@@ -64,13 +66,21 @@ export function WardrobeCalendar({ garments, outfits, settings, save, undo }: Pr
     }
   };
   return (
-    <View style={styles.wrapper}>
+    <View
+      style={styles.wrapper}
+      onLayout={() => {
+        if (open && expanding.current) {
+          expanding.current = false;
+          onExpanded?.();
+        }
+      }}>
       <Button
         variant="secondary"
         icon={<CalendarIcon size={18} color={colors.primary} />}
         label={open ? t('calendar.close') : t('calendar.open')}
         onPress={() => {
           select(new Date());
+          expanding.current = !open;
           setOpen(!open);
         }}
       />
@@ -103,7 +113,9 @@ export function WardrobeCalendar({ garments, outfits, settings, save, undo }: Pr
           </View>
 
           <View style={styles.group}>
-            <Text style={styles.body}>{t('calendar.selectFor', { date: selected.toLocaleDateString(locale) })}</Text>
+            <Text style={styles.body}>
+              {t('calendar.selectFor', { date: selected.toLocaleDateString(locale) })}
+            </Text>
             {outfits.length === 0 && <Text style={styles.muted}>{t('calendar.emptyOutfits')}</Text>}
             {outfits.map((o) => {
               const planned = o.plannedDates?.includes(key) ?? false;
@@ -154,7 +166,9 @@ export function WardrobeCalendar({ garments, outfits, settings, save, undo }: Pr
 
           <View style={styles.group}>
             <View style={styles.historyHeader}>
-              <Text style={styles.groupTitle}>{t('calendar.wearHistory')}</Text>
+              <Text style={[styles.groupTitle, styles.historyTitle]}>
+                {t('calendar.wearHistory')}
+              </Text>
               {latest && (
                 <Button
                   variant="ghost"
@@ -171,7 +185,7 @@ export function WardrobeCalendar({ garments, outfits, settings, save, undo }: Pr
               .map((day) => (
                 <View key={day} style={styles.historyRow}>
                   <Text style={styles.historyDate}>{day.split('-').reverse().join('/')}</Text>
-                  <Text style={styles.muted}>{history.get(day)?.join(' · ')}</Text>
+                  <Text style={styles.muted}>{history.get(day)?.join(' Â· ')}</Text>
                 </View>
               ))}
           </View>
@@ -180,7 +194,7 @@ export function WardrobeCalendar({ garments, outfits, settings, save, undo }: Pr
       {pending && (
         <BottomSheet visible title={t('calendar.undoTitle')} onClose={() => setPending(null)}>
           <Text style={styles.body} numberOfLines={5}>
-            {new Date(pending.time).toLocaleString(locale)} · {pending.names.join(' · ')}
+            {new Date(pending.time).toLocaleString(locale)} Â· {pending.names.join(' Â· ')}
           </Text>
           <Button
             label={t('calendar.undo')}
@@ -227,6 +241,9 @@ const makeStyles = (theme: Theme) =>
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: theme.spacing[2],
+    },
+    historyTitle: {
+      flex: 1,
     },
     chipRow: {
       flexDirection: 'row',

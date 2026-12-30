@@ -28,6 +28,11 @@ export function lastWornLabel(lastWornAt: number | null, nowMs: number): string 
   return translateMessage('stats.daysAgo', { days });
 }
 
+function lastWornInline(lastWornAt: number | null, nowMs: number): string {
+  if (lastWornAt === null) return translateMessage('stats.neverWornInline');
+  return lastWornLabel(lastWornAt, nowMs);
+}
+
 export function garmentStatLine(g: Omit<Garment, 'imageUri'>, nowMs: number): string {
   return `${g.name} · ${translateMessage('common.wears', {
     count: g.wearCount,
@@ -98,12 +103,8 @@ export function StatsScreen({ navigation }: RootStackScreenProps<'Stats'>): Reac
   }, []);
 
   const now = Date.now();
-  const categories = stats
-    ? GARMENT_CATEGORIES.filter((c) => stats.byCategory[c] > 0)
-    : [];
-  const maxCategory = stats
-    ? Math.max(1, ...categories.map((c) => stats.byCategory[c]))
-    : 1;
+  const categories = stats ? GARMENT_CATEGORIES.filter((c) => stats.byCategory[c] > 0) : [];
+  const maxCategory = stats ? Math.max(1, ...categories.map((c) => stats.byCategory[c])) : 1;
 
   return (
     <View style={styles.root}>
@@ -260,7 +261,12 @@ export function StatsScreen({ navigation }: RootStackScreenProps<'Stats'>): Reac
                         <StatRow
                           theme={theme}
                           name={o.name}
-                          meta={`${t('stats.favorite')} · ${lastWornLabel(o.lastWornAt, now)}`}
+                          meta={[
+                            o.favorite ? t('stats.favorite') : null,
+                            lastWornInline(o.lastWornAt, now),
+                          ]
+                            .filter((part): part is string => part !== null)
+                            .join(' · ')}
                           value={t('common.wears', { count: o.wearCount })}
                         />
                       </View>

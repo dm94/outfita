@@ -82,8 +82,8 @@ android {
         applicationId "com.outfita"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 6
-        versionName "1.11"
+        versionCode 7
+        versionName "1.12"
 
         // Apply the configured ABIs even when the new architecture is disabled.
         ndk {

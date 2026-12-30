@@ -4,7 +4,7 @@ import { WardrobeCalendar } from './WardrobeCalendar';
 import { thermalFeel, warmthRangeFor } from '../../domain/recommendation';
 import { WearButton } from './WearButton';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, FlatList, Image, StyleSheet, Text, View } from 'react-native';
 import { repositories } from '../../data/repositories/repositoryFactory';
 import {
   recommend,
@@ -58,6 +58,18 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
 
   const [nowMs, setNowMs] = useState(Date.now);
   const refreshId = useRef(0);
+  const listRef = useRef<FlatList<Garment | null>>(null);
+  const scrollOffset = useRef(0);
+  const calendarBlockRef = useRef<View>(null);
+  const onCalendarExpanded = useCallback((): void => {
+    calendarBlockRef.current?.measureInWindow((_x, y, _width, height) => {
+      const visibleBottom = Dimensions.get('window').height - 96;
+      const overflow = y + height - visibleBottom;
+      if (overflow <= 0) return;
+      const offset = scrollOffset.current + Math.min(overflow, Math.max(0, y - 96));
+      listRef.current?.scrollToOffset({ offset, animated: true });
+    });
+  }, []);
   const [weatherLoading, setWeatherLoading] = useState(false);
   const refresh = useCallback(async (): Promise<void> => {
     const current = ++refreshId.current;
@@ -206,9 +218,14 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
       />
 
       <FlatList
+        ref={listRef}
         data={gridData}
         keyExtractor={(g) => (g === null ? 'grid-spacer' : g.id)}
         numColumns={2}
+        scrollEventThrottle={16}
+        onScroll={(event) => {
+          scrollOffset.current = event.nativeEvent.contentOffset.y;
+        }}
         columnWrapperStyle={styles.gridRow}
         contentContainerStyle={styles.list}
         renderItem={({ item }) =>
@@ -351,11 +368,12 @@ export function HomeScreen({ navigation }: RootStackScreenProps<'Home'>): React.
                   ))}
                 </View>
 
-                <View style={styles.calendarBlock}>
+                <View style={styles.calendarBlock} collapsable={false} ref={calendarBlockRef}>
                   <WardrobeCalendar
                     garments={garments}
                     outfits={outfits}
                     settings={settings}
+                    onExpanded={onCalendarExpanded}
                     undo={async (time) => {
                       await repositories.undoWear(time);
                       await refresh();

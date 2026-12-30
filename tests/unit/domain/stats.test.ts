@@ -166,6 +166,20 @@ describe('computeWardrobeStats', () => {
     expect(s.mostWornOutfits[0]?.wearCount).toBe(7);
   });
 
+  it('ranks outfits by wear count and uses favorites to break ties', () => {
+    const stats = computeWardrobeStats({
+      garments: [],
+      outfits: [
+        { ...conj2, wearCount: 8 },
+        outfit({ id: 'o3', name: 'Dinner', wearCount: 7, lastWornAt: NOW }),
+        conj1,
+      ],
+      nowMs: NOW,
+      unusedDays: 60,
+    });
+    expect(stats.mostWornOutfits.map((o) => o.id)).toEqual(['o2', 'o1', 'o3']);
+  });
+
   it('handles an empty wardrobe', () => {
     const s = computeWardrobeStats({ garments: [], outfits: [], nowMs: NOW, unusedDays: 60 });
     expect(s.totalGarments).toBe(0);

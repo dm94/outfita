@@ -106,6 +106,9 @@ export const en = {
   'settings.importSummary': 'This backup contains {garments} and {outfits}.',
   'settings.replaceConfirm': 'This will replace your current items and outfits. Continue?',
   'settings.replace': 'Replace',
+  'settings.restoreConfirm':
+    'Restore this version? Your current items and outfits will be replaced.',
+  'settings.restoreAction': 'Restore',
   'settings.error.deleteAll': 'Could not delete all local data. Try again.',
   'settings.saved': 'Settings saved',
   'settings.error.save': 'Could not save settings.',
@@ -221,6 +224,7 @@ export const en = {
 
   'stats.title': 'Wear statistics',
   'stats.neverWorn': 'Never worn',
+  'stats.neverWornInline': 'never worn',
   'stats.today': 'today',
   'stats.yesterday': 'yesterday',
   'stats.daysAgo': '{days} days ago',
