@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import sys
 from urllib.parse import unquote, urldefrag, urljoin, urlsplit
+from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
@@ -57,8 +58,16 @@ class SecureRedirect(HTTPRedirectHandler):
 
 def fetch(url, read=False):
     request = Request(url, method="GET" if read else "HEAD")
+    opener = build_opener(SecureRedirect)
+    opener.addheaders = [("User-Agent", "OutfitaLinkChecker/1.0 (+https://github.com/dm94/outfita)")]
     try:
-        response = build_opener(SecureRedirect).open(request, timeout=20)
+        try:
+            response = opener.open(request, timeout=20)
+        except HTTPError as error:
+            if read or url == APK or error.code not in (403, 405, 501):
+                raise
+            error.close()
+            response = opener.open(Request(url), timeout=20)
     except OSError as error:
         raise ValueError(f"{url}: {error}") from error
     with response:

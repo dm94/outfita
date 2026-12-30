@@ -32,7 +32,7 @@ The candidate was built locally from a clean npm installation. No store upload, 
 ## Play listing
 
 - [x] Prepare English copy, release notes, a 512 × 512 icon, a 1024 × 500 feature graphic and two to eight phone screenshots.
-- [ ] Publish the privacy page at a stable HTTPS address. Confirm it works without login and matches the app.
+- [x] Publish the privacy page at a stable HTTPS address. Confirm it works without login and matches the app.
 - [ ] Verify delivery to support@deeme.dev and complete the Data safety, ads, content rating, app access, target audience and other applicable declarations.
 
 ## Console and rollout
@@ -48,7 +48,7 @@ The candidate was built locally from a clean npm installation. No store upload, 
 
 1. Check the [target API policy](https://support.google.com/googleplay/android-developer/answer/16561298), [registration requirements](https://support.google.com/googleplay/android-developer/answer/6112435) and [testing rules](https://support.google.com/googleplay/android-developer/answer/14151465) before submission. Confirm Android developer verification in the account.
 2. Review [listing text and Data safety worksheet](docs/play/listing.md), [icon](docs/play/icon.png), [feature graphic](docs/play/feature.png) and [seven phone screenshots](docs/play/screenshots). Use the PNG assets, not the editable SVG sources. Confirm that weather and AI providers permit the intended use.
-3. Keep the contact in `src/domain/privacy.json` in sync with the store listing. Run `node scripts/build-privacy.js` and review [the static page](docs/privacy/index.html). To use GitHub Pages after pushing, select **Settings → Pages → Deploy from a branch → main → /docs**. Verify https://dm94.github.io/outfita/privacy/ without login before entering it in Play Console. The app renders the same text offline. The proposed URL is not yet a live policy.
+3. Keep the contact in `src/domain/privacy.json` in sync with the store listing. Run `node scripts/build-privacy.js` and review [the static page](docs/privacy/index.html). GitHub Pages uses **Settings → Pages → Deploy from a branch → main → /docs**. Verify https://dm94.github.io/outfita/privacy/ without login before entering it in Play Console. The app renders the same text offline. The public page is live.
 4. Review the [AI content rules](https://support.google.com/googleplay/android-developer/answer/13985936). Current reporting opens a public GitHub issue with a generic title and no private data. This requires leaving the app. Before shipping generative features that require in-app reporting, set REPORT_URL in `src/services/reportAi.ts` to a monitored HTTPS service that accepts anonymous POST JSON with feature (photo or outfit) and reason (unsafe, misleading or other). Return success only after durable receipt. Apply rate limits, define retention and moderation procedures, update disclosures and verify delivery. Otherwise omit those features from the Play build. No live reporting service has been configured.
 5. Rebuild after any change. Use `npm ci`, `npm run android:apk` and `npm run android:bundle`. Run the following from the root with Java 17, Python 3.10+ and Android Build Tools 36.0.0. The checker verifies a pinned bundletool download or uses BUNDLETOOL_JAR.
 

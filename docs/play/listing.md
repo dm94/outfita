@@ -4,16 +4,16 @@ Use this English draft for the Android release candidate. Confirm the final buil
 
 ## Store metadata
 
-| Field               | Proposed value                                                        |
-| ------------------- | --------------------------------------------------------------------- |
-| Package             | `com.outfita`                                                         |
-| Version name / code | 1.9 / 4                                                               |
-| Default language    | English (United States), `en-US`                                      |
-| Type and category   | App, Lifestyle                                                        |
-| Price               | Free, subject to publisher confirmation                               |
-| Support website     | https://github.com/dm94/outfita                                       |
-| Support email       | support@deeme.dev                                                     |
-| Privacy policy      | Publisher to enter the verified public HTTPS URL linked from Settings |
+| Field               | Proposed value                          |
+| ------------------- | --------------------------------------- |
+| Package             | `com.outfita`                           |
+| Version name / code | 1.9 / 4                                 |
+| Default language    | English (United States), `en-US`        |
+| Type and category   | App, Lifestyle                          |
+| Price               | Free, subject to publisher confirmation |
+| Support website     | https://dm94.github.io/outfita/         |
+| Support email       | support@deeme.dev                       |
+| Privacy policy      | https://dm94.github.io/outfita/privacy/ |
 
 ## English copy
 
