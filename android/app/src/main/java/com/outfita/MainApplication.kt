@@ -18,6 +18,7 @@ class MainApplication : Application(), ReactApplication {
             PackageList(this).packages.apply {
               add(WardrobeFilesPackage())
               add(OutfitaSecretsPackage())
+              add(OutfitaLocationPackage())
             }
 
         override fun getJSMainModuleName(): String = "index"

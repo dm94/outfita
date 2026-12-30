@@ -53,7 +53,15 @@ export const es: Record<TranslationKey, string> = {
   'settings.viewStats': 'Ver estadísticas de uso',
   'settings.section.weather': 'Tiempo',
   'settings.weatherHint':
-    'Al guardar coordenadas, se envían a Open-Meteo para obtener el tiempo actual y el pronóstico al abrir el armario o el calendario. Usa una ciudad cercana para más privacidad. Borra ambos campos y guarda para detener las actualizaciones y usar la temperatura predeterminada.',
+    'Usa la ubicación de tu dispositivo o escribe las coordenadas manualmente. Al guardar coordenadas, se envían a Open-Meteo para obtener el tiempo actual y el pronóstico al abrir el armario o el calendario. La ubicación del dispositivo es aproximada y solo rellena los campos. Borra ambos campos y guarda para detener las actualizaciones y usar la temperatura predeterminada.',
+  'settings.useDeviceLocation': 'Usar ubicación del dispositivo',
+  'settings.locating': 'Obteniendo ubicación…',
+  'settings.locationDenied':
+    'Se denegó el permiso de ubicación. Permite el acceso o escribe las coordenadas manualmente.',
+  'settings.locationUnavailable':
+    'No se pudo obtener tu ubicación. Escribe las coordenadas manualmente.',
+  'settings.locationUnsupported':
+    'Este dispositivo no admite ubicación. Escribe las coordenadas manualmente.',
   'settings.latitude': 'Latitud (−90 a 90)',
   'settings.invalidLatitude': 'Latitud no válida',
   'settings.longitude': 'Longitud (−180 a 180)',

@@ -12,6 +12,7 @@ import { exportBackup, canPickBackup, pickBackup } from './exportBackup';
 import { type Backup, parseBackup, type BackupGuards } from '../../domain/backup';
 import { isGarmentArray, isOutfitArray } from '../../data/storage/serializer';
 import type { RootStackScreenProps } from '../../app/navigation/types';
+import { getDeviceLocation } from '../../services/deviceLocation';
 import { LANGUAGES } from '../../i18n';
 import { useI18n } from '../i18n/useI18n';
 
@@ -20,6 +21,10 @@ const BACKUP_GUARDS: BackupGuards = { isGarmentArray, isOutfitArray };
 export function maskApiKey(apiKey: string): string {
   if (apiKey.length === 0) return '';
   return `····${apiKey.slice(-4)}`;
+}
+
+function formatCoordinate(value: number): string {
+  return String(Number(value.toFixed(2)));
 }
 
 export function SettingsScreen({
@@ -43,6 +48,7 @@ export function SettingsScreen({
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [confirmErase, setConfirmErase] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [backingUp, setBackingUp] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -97,7 +103,7 @@ export function SettingsScreen({
   const validation = validateSettings(draft);
   const secureProvider = isTrustedTransport(visionBaseUrl);
   const issue = !secureProvider ? t('validation.secureProvider') : validation.issues[0]?.message;
-  const canSave = loaded && secureProvider && validation.valid && !saving;
+  const canSave = loaded && secureProvider && validation.valid && !saving && !locating;
   const dirty =
     loaded &&
     (removeKey ||
@@ -109,6 +115,31 @@ export function SettingsScreen({
       visionBaseUrl !== settings.visionBaseUrl ||
       visionModel !== settings.visionModel ||
       apiKeyInput.trim().length > 0);
+
+  const onUseDeviceLocation = async (): Promise<void> => {
+    setLocating(true);
+    try {
+      const result = await getDeviceLocation();
+      if (!result.ok) {
+        setToast(
+          t(
+            result.reason === 'denied'
+              ? 'settings.locationDenied'
+              : result.reason === 'unsupported'
+              ? 'settings.locationUnsupported'
+              : 'settings.locationUnavailable',
+          ),
+        );
+        return;
+      }
+      setLatText(formatCoordinate(result.latitude));
+      setLonText(formatCoordinate(result.longitude));
+    } catch {
+      setToast(t('settings.locationUnavailable'));
+    } finally {
+      setLocating(false);
+    }
+  };
 
   const erase = async () => {
     setConfirmErase(false);
@@ -290,10 +321,20 @@ export function SettingsScreen({
 
         <Text style={styles.groupTitle}>{t('settings.section.weather')}</Text>
         <Text style={styles.groupHint}>{t('settings.weatherHint')}</Text>
+        <Button
+          label={locating ? t('settings.locating') : t('settings.useDeviceLocation')}
+          variant="secondary"
+          disabled={!loaded || locating || saving || importing}
+          onPress={() => {
+            void onUseDeviceLocation();
+          }}
+          testID="settings-device-location"
+        />
         <Card style={styles.rowCard}>
           <TextInput
             label={t('settings.latitude')}
             value={latText}
+            disabled={locating}
             onChangeText={setLatText}
             placeholder="41.39"
             error={Number.isNaN(latitude) ? t('settings.invalidLatitude') : undefined}
@@ -304,6 +345,7 @@ export function SettingsScreen({
           <TextInput
             label={t('settings.longitude')}
             value={lonText}
+            disabled={locating}
             onChangeText={setLonText}
             placeholder="2.17"
             error={Number.isNaN(longitude) ? t('settings.invalidLongitude') : undefined}
@@ -380,7 +422,7 @@ export function SettingsScreen({
           <Button
             label={t('settings.importFile')}
             variant="secondary"
-            disabled={backingUp || importing}
+            disabled={backingUp || importing || locating}
             onPress={() => {
               void openBackup();
             }}
@@ -397,7 +439,7 @@ export function SettingsScreen({
           <Button
             label={importing ? t('settings.importing') : t('settings.import')}
             onPress={() => onImport(importText)}
-            disabled={importing || importText.trim().length === 0}
+            disabled={locating || importing || importText.trim().length === 0}
             testID="settings-import"
           />
         </Card>
@@ -429,7 +471,7 @@ export function SettingsScreen({
           label={t('settings.deleteLocal')}
           variant="destructive"
           testID="settings-delete"
-          disabled={saving || importing || backingUp}
+          disabled={locating || saving || importing || backingUp}
           onPress={() => setConfirmErase(true)}
         />
       </ScrollView>

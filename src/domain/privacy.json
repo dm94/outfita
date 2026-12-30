@@ -12,7 +12,7 @@
     ],
     [
       "Optional weather",
-      "If you save coordinates, Outfita sends them over HTTPS to Open-Meteo when requesting weather or forecasts. The service receives your IP address and may log requests. You can use city coordinates, or clear both fields and save to stop updates. See open-meteo.com/en/terms for the provider's policy."
+      "If you save coordinates, Outfita sends them over HTTPS to Open-Meteo when requesting weather or forecasts. The service receives your IP address and may log requests. You can enter city coordinates or, when you tap the button in Settings, use your device's approximate location to fill the fields. Outfita does not read your location in the background. Clear both fields and save to stop updates. See open-meteo.com/en/terms for the provider's policy."
     ],
     [
       "Optional AI",

@@ -12,7 +12,7 @@
     ],
     [
       "Tiempo opcional",
-      "Si guardas coordenadas, Outfita las envía por HTTPS a Open-Meteo al pedir el tiempo o el pronóstico. El servicio recibe tu dirección IP y puede registrar las solicitudes. Puedes usar coordenadas de una ciudad o borrar ambos campos y guardar para detener las actualizaciones. Consulta open-meteo.com/en/terms para ver la política del proveedor."
+      "Si guardas coordenadas, Outfita las envía por HTTPS a Open-Meteo al pedir el tiempo o el pronóstico. El servicio recibe tu dirección IP y puede registrar las solicitudes. Puedes escribir coordenadas de una ciudad o, al tocar el botón en Ajustes, usar la ubicación aproximada de tu dispositivo para rellenar los campos. Outfita no lee tu ubicación en segundo plano. Borra ambos campos y guarda para detener las actualizaciones. Consulta open-meteo.com/en/terms para ver la política del proveedor."
     ],
     [
       "IA opcional",

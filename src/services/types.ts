@@ -19,3 +19,9 @@ export interface AiOutfitSuggestion {
 
   readonly reason: string;
 }
+
+export type DeviceLocationFailure = 'denied' | 'unavailable' | 'unsupported';
+
+export type DeviceLocationResult =
+  | { readonly ok: true; readonly latitude: number; readonly longitude: number }
+  | { readonly ok: false; readonly reason: DeviceLocationFailure };

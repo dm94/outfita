@@ -27,6 +27,7 @@ MACHINES = {"arm64-v8a": 183, "x86_64": 62}
 PERMISSIONS = {
     "android.permission.INTERNET",
     "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.ACCESS_COARSE_LOCATION",
     "com.outfita.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
 }
 BUNDLETOOL_URL = "https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar"

@@ -51,7 +51,14 @@ export const en = {
   'settings.viewStats': 'View wear statistics',
   'settings.section.weather': 'Weather',
   'settings.weatherHint':
-    'Saving coordinates sends them to Open-Meteo for current weather and forecasts when you open the wardrobe or calendar. Use a nearby city for more privacy. Clear both fields and save to stop updates and use the default temperature.',
+    'Use your device location or enter coordinates manually. Saving coordinates sends them to Open-Meteo for current weather and forecasts when you open the wardrobe or calendar. Device location is approximate and only fills the fields. Clear both fields and save to stop updates and use the default temperature.',
+  'settings.useDeviceLocation': 'Use device location',
+  'settings.locating': 'Getting location…',
+  'settings.locationDenied':
+    'Location permission was denied. Allow access or enter coordinates manually.',
+  'settings.locationUnavailable': 'Could not get your location. Enter coordinates manually.',
+  'settings.locationUnsupported':
+    'This device does not support location. Enter coordinates manually.',
   'settings.latitude': 'Latitude (−90 to 90)',
   'settings.invalidLatitude': 'Invalid latitude',
   'settings.longitude': 'Longitude (−180 to 180)',
